@@ -133,139 +133,163 @@ const beyondWorld = new THREE.Group()
 beyondWorld.visible = true
 scene.add(beyondWorld)
 
-// WORLD II is a landscape, not a giant illuminated plane.
-// Build a gently broken mineral surface with deterministic height variation.
-const terrainGeometry = new THREE.PlaneGeometry(190, 250, 150, 190)
+// WORLD II — THE PALE HORIZON: dark mineral dunes, luminous geological seams,
+// and a teal atmospheric horizon. This replaces the previous monolith/ring composition.
+const terrainWidth = 190
+const terrainDepth = 250
+const terrainCenterX = 1.75
+const terrainCenterZ = -132
+const terrainBaseY = -4.55
+
+function terrainHeight(x: number, z: number) {
+  const broad = Math.sin(x * 0.031 + z * 0.014) * 1.15
+  const rolling = Math.cos(x * 0.052 - z * 0.021) * 0.72
+  const longWave = Math.sin(z * 0.018 + Math.sin(x * 0.022) * 1.7) * 0.92
+  const detail = Math.sin(x * 0.115 + z * 0.061) * 0.13
+    + Math.cos(x * 0.083 - z * 0.097) * 0.10
+  const ridge = Math.pow(Math.max(0, Math.sin(x * 0.018 + z * 0.027)), 3) * 0.65
+  return broad + rolling + longWave + detail + ridge
+}
+
+const terrainGeometry = new THREE.PlaneGeometry(terrainWidth, terrainDepth, 220, 280)
 const terrainPositions = terrainGeometry.attributes.position as THREE.BufferAttribute
 for (let i = 0; i < terrainPositions.count; i++) {
   const x = terrainPositions.getX(i)
   const z = terrainPositions.getY(i)
-  const broad = Math.sin(x * 0.026 + z * 0.012) * 0.62
-  const cross = Math.cos(x * 0.043 - z * 0.018) * 0.28
-  const ripple = Math.sin(x * 0.09 + z * 0.035) * 0.09
-  terrainPositions.setZ(i, broad + cross + ripple)
+  terrainPositions.setZ(i, terrainHeight(x, z))
 }
 terrainGeometry.computeVertexNormals()
+
 const horizonFloorMaterial = new THREE.MeshStandardMaterial({
-  color: '#172632',
-  metalness: 0.08,
-  roughness: 0.94,
-  emissive: '#07121b',
-  emissiveIntensity: 0.16,
+  color: '#202329',
+  metalness: 0.16,
+  roughness: 0.91,
+  emissive: '#080d13',
+  emissiveIntensity: 0.12,
 })
 const horizonFloor = new THREE.Mesh(terrainGeometry, horizonFloorMaterial)
 horizonFloor.rotation.x = -Math.PI / 2
-horizonFloor.position.set(1.75, -4.55, -132)
+horizonFloor.position.set(terrainCenterX, terrainBaseY, terrainCenterZ)
 horizonFloor.receiveShadow = true
 beyondWorld.add(horizonFloor)
 
-// Low, cold ambient fill; a narrow light source gives the terrain a readable edge.
-const horizonFill = new THREE.HemisphereLight('#a8c9d8', '#101923', 0.72)
+// Atmospheric dome: deep indigo overhead, fading to a restrained petroleum-teal horizon.
+const horizonSky = new THREE.Mesh(
+  new THREE.SphereGeometry(215, 48, 32),
+  new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    depthWrite: false,
+    vertexShader: `
+      varying vec3 vWorldPosition;
+      void main() {
+        vec4 world = modelMatrix * vec4(position, 1.0);
+        vWorldPosition = world.xyz;
+        gl_Position = projectionMatrix * viewMatrix * world;
+      }
+    `,
+    fragmentShader: `
+      varying vec3 vWorldPosition;
+      void main() {
+        vec3 ray = normalize(vWorldPosition - cameraPosition);
+        float h = clamp(ray.y, -0.12, 1.0);
+        vec3 horizon = vec3(0.025, 0.19, 0.21);
+        vec3 midSky = vec3(0.018, 0.075, 0.105);
+        vec3 zenith = vec3(0.012, 0.016, 0.032);
+        float band = smoothstep(-0.10, 0.20, h);
+        vec3 col = mix(horizon, midSky, band);
+        col = mix(col, zenith, smoothstep(0.12, 0.78, h));
+        float haze = exp(-pow((h - 0.035) * 13.0, 2.0));
+        col += vec3(0.0, 0.055, 0.065) * haze;
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `,
+  })
+)
+horizonSky.position.set(terrainCenterX, 0, terrainCenterZ)
+beyondWorld.add(horizonSky)
+
+// Cold grazing light reveals the dune relief without washing the surface blue.
+const horizonFill = new THREE.HemisphereLight('#8fb8c2', '#080b11', 0.34)
 beyondWorld.add(horizonFill)
-const horizonKey = new THREE.DirectionalLight('#b8d9e8', 0.82)
-horizonKey.position.set(-22, 24, -56)
+const horizonKey = new THREE.DirectionalLight('#b5c4c5', 1.45)
+horizonKey.position.set(-34, 28, -78)
 beyondWorld.add(horizonKey)
-const horizonRim = new THREE.PointLight('#70c7e8', 9, 105, 2)
-horizonRim.position.set(1.75, 1.8, -92)
+const horizonRim = new THREE.PointLight('#3b9b9c', 18, 145, 2)
+horizonRim.position.set(0, 5, -105)
 beyondWorld.add(horizonRim)
 
-// Distant sculptural ridges break the flat skyline and establish monumental scale.
-const ridgeMaterial = new THREE.MeshStandardMaterial({
-  color: '#344b59',
-  metalness: 0.18,
-  roughness: 0.68,
-  emissive: '#10232e',
-  emissiveIntensity: 0.22,
+// Fine geological seams follow the actual displaced terrain instead of floating above it.
+const veinGold = new THREE.MeshBasicMaterial({
+  color: '#d9a45d', transparent: true, opacity: 0.78,
+  blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
 })
-for (let i = 0; i < 9; i++) {
-  const side = i - 4
-  const ridge = new THREE.Mesh(
-    new THREE.ConeGeometry(3.2 + (i % 3) * 1.8, 9 + (i % 4) * 3.5, 5, 1),
-    ridgeMaterial
-  )
-  ridge.position.set(1.75 + side * 10.5, -0.2, -112 - (i % 3) * 15)
-  ridge.scale.z = 0.48 + (i % 2) * 0.22
-  ridge.rotation.y = i * 0.73
-  ridge.rotation.z = (i % 2 ? 1 : -1) * 0.08
-  beyondWorld.add(ridge)
-}
-
-// A few monumental, asymmetrical stone fins form a distant architectural procession.
-// A distant, restrained horizon beacon. Never place a large opaque sphere near the camera.
-const horizonCore = new THREE.Mesh(
-  new THREE.SphereGeometry(0.62, 32, 32),
-  new THREE.MeshBasicMaterial({ color: '#b9e6f5', transparent: true, opacity: 0.12, depthWrite: false })
-)
-horizonCore.position.set(1.75, 0.2, -132)
-beyondWorld.add(horizonCore)
-
-const horizonRings: THREE.Mesh[] = []
-for (let i = 0; i < 7; i++) {
-  const radius = 2.4 + i * 0.92
-  const ring = new THREE.Mesh(
-    new THREE.TorusGeometry(radius, 0.035 + (i % 3) * 0.012, 10, 180),
-    new THREE.MeshBasicMaterial({
-      color: i % 2 ? '#80c8e4' : '#d4f0fb',
-      transparent: true,
-      opacity: 0.48 - i * 0.045,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-    })
-  )
-  ring.position.set(1.75, 0.2, -88 - i * 8.5)
-  ring.rotation.z = (i - 3) * 0.11
-  ring.rotation.y = (i - 3) * 0.075
-  ring.scale.y = 0.78 + i * 0.025
-  beyondWorld.add(ring)
-  horizonRings.push(ring)
-}
-
-// Vast, broken architectural fins recede into the new dimension.
-const horizonStructures: THREE.Group[] = []
-const horizonMaterial = new THREE.MeshStandardMaterial({
-  color: '#91adba',
-  metalness: 0.34,
-  roughness: 0.42,
-  emissive: '#294b5d',
-  emissiveIntensity: 0.52,
+const veinRose = new THREE.MeshBasicMaterial({
+  color: '#a87898', transparent: true, opacity: 0.55,
+  blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
 })
-for (let i = 0; i < 34; i++) {
-  const side = i % 2 === 0 ? -1 : 1
-  const depth = -82 - Math.random() * 88
-  const height = 2.2 + Math.random() * 6.2
-  const width = 0.12 + Math.random() * 0.72
-  const shardGroup = new THREE.Group()
-  const shard = new THREE.Mesh(new THREE.BoxGeometry(width, height, 0.35 + Math.random() * 0.8), horizonMaterial)
-  shard.position.y = height * 0.5 - 2.5
-  shard.rotation.z = (Math.random() - 0.5) * 0.16
-  shard.castShadow = true
-  shardGroup.add(shard)
-  shardGroup.position.set(1.75 + side * (8 + Math.random() * 15), -1.2 + Math.random() * 2.4, depth)
-  shardGroup.rotation.y = (Math.random() - 0.5) * 0.22
-  beyondWorld.add(shardGroup)
-  horizonStructures.push(shardGroup)
-}
-
-// Fine luminous paths converge toward the distant horizon.
-const pathMaterial = new THREE.MeshBasicMaterial({
-  color: '#79c3df',
-  transparent: true,
-  opacity: 0.24,
-  blending: THREE.AdditiveBlending,
+const veinGlowGold = new THREE.MeshBasicMaterial({
+  color: '#e9b66e', transparent: true, opacity: 0.13,
+  blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
 })
-for (let i = 0; i < 13; i++) {
-  const x = 1.75 + (i - 6) * 1.05
-  const curve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(x * 0.35 + 1.75, -3.7, -72),
-    new THREE.Vector3(x + 1.75, -3.2 + Math.sin(i) * 0.5, -112),
-    new THREE.Vector3(1.75 + (i - 6) * 0.18, -2.8, -165),
-  ])
-  const path = new THREE.Mesh(new THREE.TubeGeometry(curve, 64, 0.012, 5, false), pathMaterial)
-  beyondWorld.add(path)
+const veinGlowRose = new THREE.MeshBasicMaterial({
+  color: '#b782a3', transparent: true, opacity: 0.10,
+  blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
+})
+
+function addTerrainVein(seed: number, rose = false, branch = false) {
+  const points: THREE.Vector3[] = []
+  const startZ = -112 + (seed % 9) * 5.4
+  const span = branch ? 48 : 190
+  const count = branch ? 42 : 112
+  const phase = seed * 1.713
+  const drift = 3.5 + (seed % 5) * 1.35
+  const baseX = -78 + (seed % 13) * 12.4
+  for (let j = 0; j <= count; j++) {
+    const t = j / count
+    const localZ = startZ + (t - 0.5) * span
+    const localX = baseX
+      + Math.sin(t * 8.2 + phase) * drift
+      + Math.sin(t * 19.0 + phase * 0.7) * 1.15
+      + (branch ? t * (seed % 2 ? 9 : -9) : 0)
+    const y = terrainBaseY + terrainHeight(localX, localZ) + 0.035
+    points.push(new THREE.Vector3(
+      terrainCenterX + localX,
+      y,
+      terrainCenterZ - localZ
+    ))
+  }
+  const curve = new THREE.CatmullRomCurve3(points)
+  const coreMaterial = rose ? veinRose : veinGold
+  const glowMaterial = rose ? veinGlowRose : veinGlowGold
+  const glow = new THREE.Mesh(new THREE.TubeGeometry(curve, count, branch ? 0.035 : 0.052, 5, false), glowMaterial)
+  const core = new THREE.Mesh(new THREE.TubeGeometry(curve, count, branch ? 0.009 : 0.014, 5, false), coreMaterial)
+  beyondWorld.add(glow, core)
 }
 
-const horizonLight = new THREE.PointLight('#8bd5f0', 8, 110, 2)
-horizonLight.position.set(1.75, 1.5, -132)
+for (let i = 0; i < 19; i++) {
+  addTerrainVein(i * 7 + 3, i % 3 === 1)
+}
+for (let i = 0; i < 12; i++) {
+  addTerrainVein(i * 11 + 5, i % 2 === 0, true)
+}
+
+// Sparse mineral glints sit close to the surface; they are not a starfield.
+const glintPositions: number[] = []
+for (let i = 0; i < 520; i++) {
+  const x = (Math.sin(i * 91.7) * 0.5 + 0.5) * (terrainWidth - 8) - terrainWidth / 2
+  const z = (Math.cos(i * 37.3) * 0.5 + 0.5) * (terrainDepth - 8) - terrainDepth / 2
+  glintPositions.push(terrainCenterX + x, terrainBaseY + terrainHeight(x, z) + 0.07, terrainCenterZ - z)
+}
+const glintGeometry = new THREE.BufferGeometry()
+glintGeometry.setAttribute('position', new THREE.Float32BufferAttribute(glintPositions, 3))
+const glints = new THREE.Points(glintGeometry, new THREE.PointsMaterial({
+  color: '#d6c3a0', size: 0.055, transparent: true, opacity: 0.48,
+  blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true,
+}))
+beyondWorld.add(glints)
+
+const horizonLight = new THREE.PointLight('#69b7b4', 7, 120, 2)
+horizonLight.position.set(terrainCenterX, 2.5, terrainCenterZ - 12)
 beyondWorld.add(horizonLight)
 
 // Fine atmospheric points: positions remain static; all motion and mouse response run in the vertex shader.
@@ -434,15 +458,8 @@ function animate() {
   fins.forEach((mesh, i) => {
     mesh.position.y += Math.sin(elapsed * 0.22 + i * 0.7) * 0.0009
   })
-  horizonRings.forEach((ring, i) => {
-    ring.rotation.z += (i % 2 ? 1 : -1) * 0.00035
-    ring.rotation.x = Math.sin(elapsed * 0.08 + i) * 0.035
-  })
-  horizonStructures.forEach((structure, i) => {
-    structure.rotation.z = Math.sin(elapsed * 0.12 + i * 0.9) * 0.018
-  })
-  horizonLight.intensity = 7 + Math.sin(elapsed * 0.32) * 1.2
-  horizonCore.scale.setScalar(1 + Math.sin(elapsed * 0.24) * 0.035)
+  horizonLight.intensity = 6.5 + Math.sin(elapsed * 0.22) * 0.7
+  glints.material.opacity = 0.36 + Math.sin(elapsed * 0.35) * 0.08
 
   renderer.render(scene, camera)
   progressBar.style.transform = `scaleX(${scrollProgress})`
