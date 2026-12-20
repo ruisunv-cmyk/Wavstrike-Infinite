@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#090d16" />
+    <meta name="description" content="WAVSTRIKE — an immersive digital universe." />
+    <title>WAVSTRIKE — Infinite</title>
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="universe" aria-label="Interactive 3D universe"></canvas>
+      <div class="grain"></div>
+      <header class="topbar">
+        <a class="wordmark" href="./">WAVSTRIKE<span>®</span></a>
+        <div class="edition">INFINITE / EXPERIMENT 001</div>
+        <button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="false">SOUND OFF</button>
+      </header>
+      <main class="overlay">
+        <p class="eyebrow" id="eyebrow">A SPACE BETWEEN WORLDS</p>
+        <h1 id="headline">THE FIRST<br /><em>GATE</em></h1>
+        <p class="intro" id="intro">Somewhere beyond the visible, a new dimension begins.</p>
+        <button class="enter-button" id="enter-button" type="button">
+          <span>ENTER THE UNKNOWN</span><i>↗</i>
+        </button>
+      </main>
+      <div class="coordinates"><span>48° / ∞</span><span>MOVE TO EXPLORE</span></div>
+      <div class="scroll-hint" id="scroll-hint"><span></span> SCROLL TO DESCEND</div>
+      <div class="progress"><span id="progress-bar"></span></div>
+      <div class="loader" id="loader"><div class="loader-mark">W.</div><div class="loader-track"><span></span></div><small>FORMING A NEW SPACE</small></div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
