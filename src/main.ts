@@ -138,16 +138,16 @@ scene.add(beyondWorld)
 const terrainWidth = 190
 const terrainDepth = 250
 const terrainCenterX = 1.75
-const terrainCenterZ = -132
-const terrainBaseY = -4.55
+const terrainCenterZ = -100
+const terrainBaseY = -4.08
 
 function terrainHeight(x: number, z: number) {
-  const broad = Math.sin(x * 0.031 + z * 0.014) * 1.15
-  const rolling = Math.cos(x * 0.052 - z * 0.021) * 0.72
-  const longWave = Math.sin(z * 0.018 + Math.sin(x * 0.022) * 1.7) * 0.92
-  const detail = Math.sin(x * 0.115 + z * 0.061) * 0.13
-    + Math.cos(x * 0.083 - z * 0.097) * 0.10
-  const ridge = Math.pow(Math.max(0, Math.sin(x * 0.018 + z * 0.027)), 3) * 0.65
+  const broad = Math.sin(x * 0.031 + z * 0.014) * 2.8
+  const rolling = Math.cos(x * 0.052 - z * 0.021) * 1.9
+  const longWave = Math.sin(z * 0.018 + Math.sin(x * 0.022) * 1.7) * 2.1
+  const detail = Math.sin(x * 0.115 + z * 0.061) * 0.28
+    + Math.cos(x * 0.083 - z * 0.097) * 0.22
+  const ridge = Math.pow(Math.max(0, Math.sin(x * 0.018 + z * 0.027)), 3) * 1.35
   return broad + rolling + longWave + detail + ridge
 }
 
@@ -161,7 +161,7 @@ for (let i = 0; i < terrainPositions.count; i++) {
 terrainGeometry.computeVertexNormals()
 
 const horizonFloorMaterial = new THREE.MeshStandardMaterial({
-  color: '#202329',
+  color: '#11151b',
   metalness: 0.16,
   roughness: 0.91,
   emissive: '#080d13',
@@ -209,9 +209,9 @@ horizonSky.position.set(terrainCenterX, 0, terrainCenterZ)
 beyondWorld.add(horizonSky)
 
 // Cold grazing light reveals the dune relief without washing the surface blue.
-const horizonFill = new THREE.HemisphereLight('#8fb8c2', '#080b11', 0.34)
+const horizonFill = new THREE.HemisphereLight('#8fb8c2', '#080b11', 0.22)
 beyondWorld.add(horizonFill)
-const horizonKey = new THREE.DirectionalLight('#b5c4c5', 1.45)
+const horizonKey = new THREE.DirectionalLight('#b5c4c5', 1.05)
 horizonKey.position.set(-34, 28, -78)
 beyondWorld.add(horizonKey)
 const horizonRim = new THREE.PointLight('#3b9b9c', 18, 145, 2)
@@ -399,6 +399,9 @@ enterButton.addEventListener('click', () => {
   gsap.to(portalLight, { intensity: 65, distance: 30, duration: 2.2, ease: 'power2.out' })
   gsap.to(portalMaterial.uniforms.uMouse.value, { x: 0, y: 0, duration: 1.2 })
   gsap.delayedCall(9.5, () => {
+    // Remove the First Gate's large reflective floor; it otherwise occludes the new terrain.
+    ground.visible = false
+    scene.fog.density = 0.0022
     isTraversing = false
     eyebrow.textContent = 'WORLD 002 / THE PALE HORIZON'
     headline.innerHTML = 'THE PALE<br /><em>HORIZON</em>'
