@@ -133,29 +133,64 @@ const beyondWorld = new THREE.Group()
 beyondWorld.visible = true
 scene.add(beyondWorld)
 
-// The second world needs a readable atmosphere and a continuous ground plane.
-// The original global fog swallowed the distant geometry after the camera crossed the gate.
+// WORLD II is a landscape, not a giant illuminated plane.
+// Build a gently broken mineral surface with deterministic height variation.
+const terrainGeometry = new THREE.PlaneGeometry(190, 250, 150, 190)
+const terrainPositions = terrainGeometry.attributes.position as THREE.BufferAttribute
+for (let i = 0; i < terrainPositions.count; i++) {
+  const x = terrainPositions.getX(i)
+  const z = terrainPositions.getY(i)
+  const broad = Math.sin(x * 0.026 + z * 0.012) * 0.62
+  const cross = Math.cos(x * 0.043 - z * 0.018) * 0.28
+  const ripple = Math.sin(x * 0.09 + z * 0.035) * 0.09
+  terrainPositions.setZ(i, broad + cross + ripple)
+}
+terrainGeometry.computeVertexNormals()
 const horizonFloorMaterial = new THREE.MeshStandardMaterial({
-  color: '#263b49',
-  metalness: 0.22,
-  roughness: 0.78,
-  emissive: '#102633',
-  emissiveIntensity: 0.42,
+  color: '#172632',
+  metalness: 0.08,
+  roughness: 0.94,
+  emissive: '#07121b',
+  emissiveIntensity: 0.16,
 })
-const horizonFloor = new THREE.Mesh(new THREE.PlaneGeometry(180, 220, 1, 1), horizonFloorMaterial)
+const horizonFloor = new THREE.Mesh(terrainGeometry, horizonFloorMaterial)
 horizonFloor.rotation.x = -Math.PI / 2
-horizonFloor.position.set(1.75, -4.18, -132)
+horizonFloor.position.set(1.75, -4.55, -132)
+horizonFloor.receiveShadow = true
 beyondWorld.add(horizonFloor)
 
-const horizonFill = new THREE.HemisphereLight('#b9dced', '#182a37', 1.55)
+// Low, cold ambient fill; a narrow light source gives the terrain a readable edge.
+const horizonFill = new THREE.HemisphereLight('#a8c9d8', '#101923', 0.72)
 beyondWorld.add(horizonFill)
-const horizonKey = new THREE.DirectionalLight('#b8d9e8', 2.1)
-horizonKey.position.set(-18, 26, -48)
+const horizonKey = new THREE.DirectionalLight('#b8d9e8', 0.82)
+horizonKey.position.set(-22, 24, -56)
 beyondWorld.add(horizonKey)
-const horizonRim = new THREE.PointLight('#70c7e8', 52, 150)
-horizonRim.position.set(1.75, 4, -92)
+const horizonRim = new THREE.PointLight('#70c7e8', 9, 105, 2)
+horizonRim.position.set(1.75, 1.8, -92)
 beyondWorld.add(horizonRim)
 
+// Distant sculptural ridges break the flat skyline and establish monumental scale.
+const ridgeMaterial = new THREE.MeshStandardMaterial({
+  color: '#344b59',
+  metalness: 0.18,
+  roughness: 0.68,
+  emissive: '#10232e',
+  emissiveIntensity: 0.22,
+})
+for (let i = 0; i < 9; i++) {
+  const side = i - 4
+  const ridge = new THREE.Mesh(
+    new THREE.ConeGeometry(3.2 + (i % 3) * 1.8, 9 + (i % 4) * 3.5, 5, 1),
+    ridgeMaterial
+  )
+  ridge.position.set(1.75 + side * 10.5, -0.2, -112 - (i % 3) * 15)
+  ridge.scale.z = 0.48 + (i % 2) * 0.22
+  ridge.rotation.y = i * 0.73
+  ridge.rotation.z = (i % 2 ? 1 : -1) * 0.08
+  beyondWorld.add(ridge)
+}
+
+// A few monumental, asymmetrical stone fins form a distant architectural procession.
 // A distant, restrained horizon beacon. Never place a large opaque sphere near the camera.
 const horizonCore = new THREE.Mesh(
   new THREE.SphereGeometry(0.62, 32, 32),
@@ -229,7 +264,7 @@ for (let i = 0; i < 13; i++) {
   beyondWorld.add(path)
 }
 
-const horizonLight = new THREE.PointLight('#8bd5f0', 54, 145)
+const horizonLight = new THREE.PointLight('#8bd5f0', 8, 110, 2)
 horizonLight.position.set(1.75, 1.5, -132)
 beyondWorld.add(horizonLight)
 
@@ -406,7 +441,7 @@ function animate() {
   horizonStructures.forEach((structure, i) => {
     structure.rotation.z = Math.sin(elapsed * 0.12 + i * 0.9) * 0.018
   })
-  horizonLight.intensity = 48 + Math.sin(elapsed * 0.32) * 8
+  horizonLight.intensity = 7 + Math.sin(elapsed * 0.32) * 1.2
   horizonCore.scale.setScalar(1 + Math.sin(elapsed * 0.24) * 0.035)
 
   renderer.render(scene, camera)
