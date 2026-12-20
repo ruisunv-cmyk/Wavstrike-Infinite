@@ -15,6 +15,7 @@ const scrollHint = document.querySelector<HTMLElement>('#scroll-hint')!
 const scene = new THREE.Scene()
 scene.background = new THREE.Color('#070b12')
 scene.fog = new THREE.FogExp2('#111c2a', 0.018)
+const sceneFog = scene.fog as THREE.FogExp2
 
 const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.1, 220)
 camera.position.set(1.15, 1.8, 15.5)
@@ -374,7 +375,7 @@ enterButton.addEventListener('click', () => {
   hasEntered = true
   enterButton.disabled = true
   document.body.classList.add('is-traversing')
-  gsap.to(scene.fog, { density: 0.0045, duration: 4.5, ease: 'power2.out' })
+  gsap.to(sceneFog, { density: 0.0045, duration: 4.5, ease: 'power2.out' })
   eyebrow.textContent = 'THRESHOLD BREACHED'
   headline.innerHTML = 'BEYOND<br /><em>THE KNOWN</em>'
   intro.textContent = 'The first world falls away. Something vast is waiting beyond it.'
@@ -401,7 +402,7 @@ enterButton.addEventListener('click', () => {
   gsap.delayedCall(9.5, () => {
     // Remove the First Gate's large reflective floor; it otherwise occludes the new terrain.
     ground.visible = false
-    scene.fog.density = 0.0022
+    sceneFog.density = 0.0022
     isTraversing = false
     eyebrow.textContent = 'WORLD 002 / THE PALE HORIZON'
     headline.innerHTML = 'THE PALE<br /><em>HORIZON</em>'
