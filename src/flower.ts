@@ -39,9 +39,9 @@ envTexture.mapping = THREE.EquirectangularReflectionMapping
 envTexture.colorSpace = THREE.SRGBColorSpace
 scene.environment = envTexture
 
-const camera = new THREE.PerspectiveCamera(39, innerWidth / innerHeight, 0.1, 260)
-camera.position.set(0.15, 7.1, 16.8)
-camera.lookAt(-0.12, 2.05, 0)
+const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.1, 260)
+camera.position.set(0.12, 6.8, 15.9)
+camera.lookAt(-0.12, 2.0, 0)
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' })
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.7))
@@ -332,7 +332,7 @@ for (let i = 0; i < 13; i++) {
 // Detached petals become a stream of fine golden dust.
 const dustParticles: { points: THREE.Points; velocities: Float32Array; life: number; material: THREE.PointsMaterial }[] = []
 function makeGoldDust(origin: THREE.Vector3) {
-  const count = 260
+  const count = 65
   const p = new Float32Array(count * 3)
   const v = new Float32Array(count * 3)
   for (let i = 0; i < count; i++) {
@@ -375,7 +375,7 @@ function dropPetal(item: typeof petals[number]) {
     mesh.rotation.z += 0.012
     dustClock += 0.016
     // The petal sheds a continuous golden trail before it disappears.
-    if (dustClock > 0.18 && mesh.position.y < start.y - 0.22) {
+    if (dustClock > 0.5 && mesh.position.y < start.y - 0.22) {
       const point = mesh.position.clone()
       point.x += (Math.random() - 0.5) * 0.12
       point.z += (Math.random() - 0.5) * 0.12
@@ -415,6 +415,7 @@ interactionSphere.position.set(-0.15, 3.55, 0.15)
 world.add(interactionSphere)
 let hover = false
 let lastDrop = 0
+let nextAutoDrop = 13.5
 addEventListener('pointermove', (e) => {
   pointer.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1)
 })
@@ -462,11 +463,13 @@ function render() {
   raycaster.setFromCamera(pointer, camera)
   const hit = raycaster.intersectObject(interactionSphere).length > 0
   hover = hit
-  if (hit && t - lastDrop > 5.5 && petals.filter(p => p.dropped).length < 8) {
+  const droppedCount = petals.filter(p => p.dropped).length
+  if (((hit && t - lastDrop > 5.5) || t >= nextAutoDrop) && droppedCount < 5) {
     const next = petals.find(p => !p.dropped)
     if (next) {
       dropPetal(next)
       lastDrop = t
+      nextAutoDrop = t + 14 + Math.random() * 8
     }
   }
 
