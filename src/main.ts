@@ -74,7 +74,7 @@ architecturalBlock(gate, 0.16, 5.35, 0.34, 1.36, -0.22, -0.67, materials.edge)
 architecturalBlock(gate, 3.6, 0.12, 0.34, 0.0, 3.38, -0.68, materials.edge)
 
 // Deep inset layers create an architectural threshold rather than a flat doorway.
-architecturalBlock(gate, 3.7, 5.65, 0.16, 0.0, -0.05, -0.78, materials.dark)
+architecturalBlock(gate, 3.7, 5.65, 0.16, 0.0, -0.05, -1.12, materials.dark)
 for (let i = 0; i < 9; i++) {
   const x = -1.58 + i * 0.395
   architecturalBlock(gate, 0.035, 5.25 - Math.abs(4 - i) * 0.09, 0.08, x, -0.02, -0.91, i % 2 ? materials.edge : materials.silver)
