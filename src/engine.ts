@@ -6,7 +6,6 @@ const canvas = document.querySelector<HTMLCanvasElement>('#world-canvas')!
 const loader = document.querySelector<HTMLElement>('#world-loader')!
 const copy = document.querySelector<HTMLElement>('#world-copy')!
 const enter = document.querySelector<HTMLButtonElement>('#world-enter')!
-const scrollLabel = document.querySelector<HTMLElement>('#world-scroll')!
 
 const scene = new THREE.Scene()
 scene.background = new THREE.Color('#080b12')
