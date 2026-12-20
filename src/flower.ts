@@ -7,6 +7,38 @@ const scene = new THREE.Scene()
 scene.background = new THREE.Color('#05060b')
 scene.fog = new THREE.FogExp2('#11101a', 0.008)
 
+// A procedural studio environment gives the glass petals something real to reflect.
+const envCanvas = document.createElement('canvas')
+envCanvas.width = 1024
+envCanvas.height = 512
+const envCtx = envCanvas.getContext('2d')!
+const envGradient = envCtx.createLinearGradient(0, 0, 0, 512)
+envGradient.addColorStop(0, '#111629')
+envGradient.addColorStop(0.42, '#55505d')
+envGradient.addColorStop(0.58, '#d2b69a')
+envGradient.addColorStop(1, '#17131a')
+envCtx.fillStyle = envGradient
+envCtx.fillRect(0, 0, 1024, 512)
+const softboxes = [
+  [105, 110, 44, 150, 'rgba(205,224,255,.78)'],
+  [365, 85, 26, 118, 'rgba(255,224,190,.9)'],
+  [690, 105, 52, 170, 'rgba(255,246,229,.72)'],
+  [910, 160, 22, 100, 'rgba(182,178,255,.55)'],
+]
+for (const [x, y, w, h, color] of softboxes as [number, number, number, number, string][]) {
+  const glow = envCtx.createRadialGradient(x, y, 2, x, y, h)
+  glow.addColorStop(0, color)
+  glow.addColorStop(1, 'rgba(255,255,255,0)')
+  envCtx.fillStyle = glow
+  envCtx.fillRect(x - h, y - h, h * 2, h * 2)
+  envCtx.fillStyle = color
+  envCtx.fillRect(x - w / 2, y - h * 0.22, w, h * 0.44)
+}
+const envTexture = new THREE.CanvasTexture(envCanvas)
+envTexture.mapping = THREE.EquirectangularReflectionMapping
+envTexture.colorSpace = THREE.SRGBColorSpace
+scene.environment = envTexture
+
 const camera = new THREE.PerspectiveCamera(37, innerWidth / innerHeight, 0.1, 260)
 camera.position.set(0.2, 5.7, 15.8)
 camera.lookAt(0, 2.0, 0)
@@ -209,6 +241,37 @@ for (let i = 0; i < petalCount; i++) {
   mesh.rotation.y = (i % 2 ? 1 : -1) * 0.12
   mesh.scale.setScalar(0.92 + (i % 4) * 0.035)
   bloom.add(mesh)
+
+  // Fine branching veins catch the warm core light like translucent botanical glass.
+  const veinMaterial = new THREE.MeshBasicMaterial({
+    color: '#ffe2b4', transparent: true, opacity: 0.34,
+    blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
+    toneMapped: false,
+  })
+  const veinPaths: THREE.Vector3[][] = []
+  const centerline: THREE.Vector3[] = []
+  for (let v = 0; v <= 18; v++) {
+    const t = v / 18
+    centerline.push(new THREE.Vector3(0, length * t, 0.035 + Math.pow(t, 2) * 0.23))
+  }
+  veinPaths.push(centerline)
+  for (const side of [-1, 1]) {
+    for (const startT of [0.22, 0.42, 0.62, 0.78]) {
+      const path: THREE.Vector3[] = []
+      const endT = Math.min(0.96, startT + 0.2)
+      for (let q = 0; q <= 8; q++) {
+        const f = q / 8
+        const t = startT + (endT - startT) * f
+        const edge = width * 0.5 * Math.pow(Math.sin(Math.PI * (0.08 + t * 0.88)), 0.78)
+        path.push(new THREE.Vector3(side * edge * f * 0.86, length * t, 0.04 + t * t * 0.23 + 0.035))
+      }
+      veinPaths.push(path)
+    }
+  }
+  for (const path of veinPaths) {
+    const curve = new THREE.CatmullRomCurve3(path)
+    mesh.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.0045, 4, false), veinMaterial.clone()))
+  }
   petals.push({ mesh, home: mesh.position.clone(), dropped: false, phase: i * 1.7 })
 }
 
@@ -275,19 +338,44 @@ function dropPetal(item: typeof petals[number]) {
   mesh.position.copy(start)
   mesh.rotation.z += (Math.random() - 0.5) * 0.8
   const end = mesh.position.clone().add(new THREE.Vector3((Math.random() - 0.5) * 2.4, -2.4 - Math.random() * 1.3, 0.8 + Math.random()))
-  gsap.to(mesh.position, { x: end.x, y: end.y, z: end.z, duration: 5.5 + Math.random() * 2, ease: 'sine.inOut', onUpdate: () => {
+  const fallDuration = 6.4 + Math.random() * 1.8
+  let dustClock = 0
+  gsap.to(mesh.position, { x: end.x, y: end.y, z: end.z, duration: fallDuration, ease: 'sine.inOut', onUpdate: () => {
     mesh.rotation.x += 0.008
     mesh.rotation.z += 0.012
+    dustClock += 0.016
+    // The petal sheds a continuous golden trail before it disappears.
+    if (dustClock > 0.18 && mesh.position.y < start.y - 0.22) {
+      const point = mesh.position.clone()
+      point.x += (Math.random() - 0.5) * 0.12
+      point.z += (Math.random() - 0.5) * 0.12
+      makeGoldDust(point)
+      dustClock = 0
+    }
   }, onComplete: () => {
     const point = new THREE.Vector3()
     mesh.getWorldPosition(point)
     makeGoldDust(point)
     world.remove(mesh)
     mesh.geometry.dispose()
+    mesh.traverse(child => {
+      if (child instanceof THREE.Mesh) {
+        child.geometry.dispose()
+        const material = child.material
+        if (Array.isArray(material)) material.forEach(m => m.dispose())
+        else material.dispose()
+      }
+    })
     ;(mesh.material as THREE.Material).dispose()
   } })
-  gsap.to(mesh.scale, { x: 0.08, y: 0.08, z: 0.08, duration: 6.2, ease: 'power2.in' })
-  gsap.to(mesh.material as THREE.MeshPhysicalMaterial, { opacity: 0.06, duration: 6.2, ease: 'power1.in' })
+  gsap.to(mesh.scale, { x: 0.025, y: 0.025, z: 0.025, duration: fallDuration, ease: 'power2.in' })
+  gsap.to(mesh.material as THREE.MeshPhysicalMaterial, { opacity: 0.015, duration: fallDuration, ease: 'power1.in' })
+  mesh.traverse(child => {
+    if (child instanceof THREE.Mesh && child !== mesh) {
+      const mat = child.material as THREE.MeshBasicMaterial
+      gsap.to(mat, { opacity: 0.005, duration: fallDuration * 0.82, delay: fallDuration * 0.12 })
+    }
+  })
 }
 
 const raycaster = new THREE.Raycaster()
@@ -318,10 +406,12 @@ function render() {
   const t = clock.getElapsedTime()
   mouseSmooth.lerp(mouseTarget, 0.035)
   starMat.uniforms.uTime.value = t
-  bloom.rotation.z = Math.sin(t * 0.28) * 0.025 + mouseSmooth.x * 0.035
-  bloom.rotation.x = Math.sin(t * 0.2) * 0.018 - mouseSmooth.y * 0.025
+  bloom.rotation.z = Math.sin(t * 0.28) * 0.025 + mouseSmooth.x * 0.055
+  bloom.rotation.x = Math.sin(t * 0.2) * 0.018 - mouseSmooth.y * 0.045
+  bloom.rotation.y = Math.sin(t * 0.16) * 0.025 + mouseSmooth.x * 0.035
   flower.rotation.z = Math.sin(t * 0.17) * 0.012
-  flower.position.x = -0.15 + mouseSmooth.x * 0.16
+  flower.position.x = -0.15 + mouseSmooth.x * 0.2
+  flower.position.z = 0.15 + mouseSmooth.y * 0.08
   warm.intensity = 108 + Math.sin(t * 0.8) * 10
   rim.intensity = 43 + Math.sin(t * 0.21) * 5
 
