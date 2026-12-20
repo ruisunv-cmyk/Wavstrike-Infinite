@@ -39,9 +39,9 @@ envTexture.mapping = THREE.EquirectangularReflectionMapping
 envTexture.colorSpace = THREE.SRGBColorSpace
 scene.environment = envTexture
 
-const camera = new THREE.PerspectiveCamera(37, innerWidth / innerHeight, 0.1, 260)
-camera.position.set(0.2, 5.7, 15.8)
-camera.lookAt(0, 2.0, 0)
+const camera = new THREE.PerspectiveCamera(39, innerWidth / innerHeight, 0.1, 260)
+camera.position.set(0.15, 7.1, 16.8)
+camera.lookAt(-0.12, 2.05, 0)
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' })
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.7))
@@ -57,11 +57,11 @@ scene.add(new THREE.HemisphereLight('#c7c9e8', '#17101b', 0.7))
 const moon = new THREE.DirectionalLight('#9ca8dc', 1.35)
 moon.position.set(-8, 13, -5)
 scene.add(moon)
-const warm = new THREE.PointLight('#ffbd78', 115, 22, 2)
-warm.position.set(0, 4.25, 0.25)
+const warm = new THREE.PointLight('#ffcf9a', 72, 15, 2)
+warm.position.set(-0.12, 3.75, 0.55)
 scene.add(warm)
-const rim = new THREE.PointLight('#8d78d2', 48, 34, 2)
-rim.position.set(4, 6, -7)
+const rim = new THREE.PointLight('#a99ad8', 34, 30, 2)
+rim.position.set(3.8, 6.2, -6)
 scene.add(rim)
 const lowGlow = new THREE.PointLight('#d58c58', 22, 28, 2)
 lowGlow.position.set(-2, 0.8, 3)
@@ -146,6 +146,27 @@ const starMat = new THREE.ShaderMaterial({
 })
 scene.add(new THREE.Points(starGeo, starMat))
 
+// A restrained diagonal river of warm dust, like the reference artwork's celestial trail.
+const streamCount = 1850
+const streamPositions = new Float32Array(streamCount * 3)
+const streamSeeds = new Float32Array(streamCount)
+for (let i = 0; i < streamCount; i++) {
+  const t = Math.random()
+  const spread = (Math.random() - 0.5) * (0.45 + t * 1.25)
+  streamPositions[i * 3] = -0.1 + t * 7.4 + spread
+  streamPositions[i * 3 + 1] = 4.15 + t * 3.5 + spread * 0.55
+  streamPositions[i * 3 + 2] = -1.8 - t * 2.5 + (Math.random() - 0.5) * 1.2
+  streamSeeds[i] = Math.random()
+}
+const streamGeometry = new THREE.BufferGeometry()
+streamGeometry.setAttribute('position', new THREE.BufferAttribute(streamPositions, 3))
+const streamMaterial = new THREE.PointsMaterial({
+  color: '#e9c18d', size: 0.038, transparent: true, opacity: 0.62,
+  depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true,
+})
+const goldStream = new THREE.Points(streamGeometry, streamMaterial)
+scene.add(goldStream)
+
 // The flower grows from a narrow stem; its silhouette remains delicate against the dunes.
 const flower = new THREE.Group()
 flower.position.set(-0.15, 0.0, 0.15)
@@ -183,34 +204,40 @@ flower.add(bloom)
 
 // Parametric sculpted petal: cupped, tapered, thin at its rim, with fine luminous veins.
 function createPetalGeometry(length: number, width: number, tint: number) {
-  const rows = 32, cols = 24
+  // A sculpted, shallow cup: radial length runs along local Z, not vertically.
+  // This gives the bloom a natural three-dimensional rosette silhouette.
+  const rows = 38, cols = 28
   const vertices: number[] = [], uvs: number[] = [], colors: number[] = [], indices: number[] = []
-  const base = new THREE.Color('#d6c9e5')
-  const gold = new THREE.Color('#f3c28a')
-  const lilac = new THREE.Color('#9a91c8')
+  const pearl = new THREE.Color('#e8e0ee')
+  const silver = new THREE.Color('#b8b2ca')
+  const champagne = new THREE.Color('#e9c69e')
+  const lavender = new THREE.Color('#aaa0c8')
   for (let iy = 0; iy <= rows; iy++) {
     const v = iy / rows
-    const taper = Math.pow(Math.sin(Math.PI * (0.08 + v * 0.88)), 0.78)
-    const half = width * 0.5 * taper * (0.83 + 0.17 * Math.sin(v * Math.PI))
+    const taper = Math.pow(Math.sin(Math.PI * (0.035 + v * 0.94)), 0.72)
+    const half = width * 0.5 * taper * (0.94 - 0.12 * v)
     for (let ix = 0; ix <= cols; ix++) {
       const u = ix / cols * 2 - 1
       const x = u * half
-      const y = v * length
-      const cup = (u * u) * (0.13 + 0.16 * Math.sin(v * Math.PI))
-      const curl = Math.pow(v, 2.4) * 0.23
-      const z = cup + curl + Math.sin(v * Math.PI) * 0.035
+      const z = v * length
+      const cup = (u * u) * (0.10 + 0.18 * Math.sin(v * Math.PI))
+      const arch = 0.055 * Math.sin(v * Math.PI) + 0.075 * v * v
+      const rimCurl = Math.pow(Math.abs(u), 3.2) * 0.095 * Math.sin(v * Math.PI * 0.82)
+      const y = arch + cup + rimCurl
       vertices.push(x, y, z)
       uvs.push(ix / cols, v)
-      const edge = Math.pow(Math.abs(u), 5)
-      const c = base.clone().lerp(lilac, 0.18 + tint * 0.12).lerp(gold, edge * 0.88 + Math.pow(v, 5) * 0.16)
-      const vein = Math.exp(-Math.abs(u) * 17) * 0.1
-      c.lerp(new THREE.Color('#fff1d9'), vein)
+      const edge = Math.pow(Math.abs(u), 4.5)
+      const c = pearl.clone()
+        .lerp(lavender, 0.12 + tint * 0.045)
+        .lerp(silver, 0.12 + edge * 0.2)
+        .lerp(champagne, edge * 0.38 + Math.pow(v, 5) * 0.12)
+      c.lerp(new THREE.Color('#fff8eb'), Math.exp(-Math.abs(u) * 19) * 0.12)
       colors.push(c.r, c.g, c.b)
     }
   }
   for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
     const a = y * (cols + 1) + x, b = a + cols + 1
-    indices.push(a, b, a + 1, b, b + 1, a + 1)
+    indices.push(a, a + 1, b, a + 1, b + 1, b)
   }
   const g = new THREE.BufferGeometry()
   g.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3))
@@ -222,74 +249,70 @@ function createPetalGeometry(length: number, width: number, tint: number) {
 }
 
 const petalMaterial = new THREE.MeshPhysicalMaterial({
-  vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: 0.9,
-  transmission: 0.42, thickness: 0.32, ior: 1.36,
-  roughness: 0.18, metalness: 0.16, clearcoat: 1, clearcoatRoughness: 0.12,
-  sheen: 0.65, sheenColor: '#d7c8ff',
-  emissive: '#5c3d2d', emissiveIntensity: 0.16,
+  vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: 0.84,
+  transmission: 0.62, thickness: 0.12, ior: 1.42,
+  roughness: 0.13, metalness: 0.08, clearcoat: 1, clearcoatRoughness: 0.08,
+  sheen: 0.8, sheenColor: '#d9d0f3',
+  emissive: '#4d3d5d', emissiveIntensity: 0.12,
 })
 const petals: { mesh: THREE.Mesh; home: THREE.Vector3; dropped: boolean; phase: number }[] = []
-const petalCount = 11
+const petalCount = 13
 for (let i = 0; i < petalCount; i++) {
-  const angle = (i / petalCount) * Math.PI * 2 + 0.12
-  const length = 1.58 + (i % 3) * 0.11
-  const width = 0.86 + (i % 2) * 0.12
+  const angle = (i / petalCount) * Math.PI * 2 + 0.16
+  const length = 1.28 + (i % 3) * 0.12
+  const width = 0.68 + (i % 2) * 0.08
   const mesh = new THREE.Mesh(createPetalGeometry(length, width, i % 4), petalMaterial.clone())
-  mesh.position.set(Math.cos(angle) * 0.09, Math.sin(angle) * 0.09, 0)
-  mesh.rotation.z = angle - Math.PI / 2
-  mesh.rotation.x = -0.3 + (i % 3) * 0.13
-  mesh.rotation.y = (i % 2 ? 1 : -1) * 0.12
-  mesh.scale.setScalar(0.92 + (i % 4) * 0.035)
+  mesh.position.set(Math.cos(angle) * 0.035, -0.015 + (i % 3) * 0.018, Math.sin(angle) * 0.035)
+  mesh.rotation.y = angle
+  mesh.rotation.x = -0.13 + (i % 3) * 0.055
+  mesh.rotation.z = (i % 2 ? 1 : -1) * 0.055
+  mesh.scale.setScalar(0.94 + (i % 4) * 0.025)
   bloom.add(mesh)
 
-  // Fine branching veins catch the warm core light like translucent botanical glass.
+  // Hairline botanical veins are visible only when the glass catches the key light.
   const veinMaterial = new THREE.MeshBasicMaterial({
-    color: '#ffe2b4', transparent: true, opacity: 0.34,
+    color: '#fff0d9', transparent: true, opacity: 0.23,
     blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
     toneMapped: false,
   })
-  const veinPaths: THREE.Vector3[][] = []
   const centerline: THREE.Vector3[] = []
-  for (let v = 0; v <= 18; v++) {
-    const t = v / 18
-    centerline.push(new THREE.Vector3(0, length * t, 0.035 + Math.pow(t, 2) * 0.23))
+  for (let v = 0; v <= 20; v++) {
+    const t = v / 20
+    centerline.push(new THREE.Vector3(0, 0.10 * Math.sin(t * Math.PI) + 0.075 * t * t, length * t + 0.008))
   }
-  veinPaths.push(centerline)
+  const centerCurve = new THREE.CatmullRomCurve3(centerline)
+  mesh.add(new THREE.Mesh(new THREE.TubeGeometry(centerCurve, 28, 0.0032, 4, false), veinMaterial.clone()))
   for (const side of [-1, 1]) {
-    for (const startT of [0.22, 0.42, 0.62, 0.78]) {
+    for (const t0 of [0.28, 0.48, 0.68]) {
       const path: THREE.Vector3[] = []
-      const endT = Math.min(0.96, startT + 0.2)
       for (let q = 0; q <= 8; q++) {
         const f = q / 8
-        const t = startT + (endT - startT) * f
-        const edge = width * 0.5 * Math.pow(Math.sin(Math.PI * (0.08 + t * 0.88)), 0.78)
-        path.push(new THREE.Vector3(side * edge * f * 0.86, length * t, 0.04 + t * t * 0.23 + 0.035))
+        const t = t0 + f * 0.17
+        const half = width * 0.5 * Math.pow(Math.sin(Math.PI * (0.035 + t * 0.94)), 0.72)
+        path.push(new THREE.Vector3(side * half * f * 0.82, 0.12 + 0.12 * Math.sin(t * Math.PI) + 0.075 * t * t, length * t + 0.015))
       }
-      veinPaths.push(path)
+      const curve = new THREE.CatmullRomCurve3(path)
+      mesh.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 16, 0.0024, 4, false), veinMaterial.clone()))
     }
-  }
-  for (const path of veinPaths) {
-    const curve = new THREE.CatmullRomCurve3(path)
-    mesh.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.0045, 4, false), veinMaterial.clone()))
   }
   petals.push({ mesh, home: mesh.position.clone(), dropped: false, phase: i * 1.7 })
 }
 
 // Inner petals and translucent sepals create a layered, botanical centre.
-for (let i = 0; i < 7; i++) {
-  const angle = i / 7 * Math.PI * 2
-  const inner = new THREE.Mesh(createPetalGeometry(0.92, 0.46, i % 3), petalMaterial.clone())
-  inner.position.set(Math.cos(angle) * 0.045, Math.sin(angle) * 0.045, 0.12)
-  inner.rotation.z = angle - Math.PI / 2
-  inner.rotation.x = -0.22
-  inner.scale.setScalar(0.66)
+for (let i = 0; i < 8; i++) {
+  const angle = i / 8 * Math.PI * 2 + 0.2
+  const inner = new THREE.Mesh(createPetalGeometry(0.82, 0.43, i % 3), petalMaterial.clone())
+  inner.position.set(Math.cos(angle) * 0.025, 0.035, Math.sin(angle) * 0.025)
+  inner.rotation.y = angle
+  inner.rotation.x = -0.08
+  inner.scale.setScalar(0.72)
   bloom.add(inner)
 }
-const heart = new THREE.Mesh(new THREE.SphereGeometry(0.22, 32, 24), new THREE.MeshPhysicalMaterial({
-  color: '#e6a96d', emissive: '#ff9b48', emissiveIntensity: 2.2, roughness: 0.22,
-  metalness: 0.12, clearcoat: 1,
+const heart = new THREE.Mesh(new THREE.SphereGeometry(0.105, 28, 20), new THREE.MeshPhysicalMaterial({
+  color: '#f1d2a9', emissive: '#e6a56c', emissiveIntensity: 0.72, roughness: 0.28,
+  metalness: 0.16, clearcoat: 1,
 }))
-heart.position.set(0, 0.05, 0.2)
+heart.position.set(0, 0.11, 0.02)
 bloom.add(heart)
 
 // Delicate filaments and glowing pollen tips.
@@ -331,11 +354,18 @@ function dropPetal(item: typeof petals[number]) {
   if (item.dropped) return
   item.dropped = true
   const mesh = item.mesh
+  mesh.updateWorldMatrix(true, false)
+  const start = new THREE.Vector3()
+  const worldQuaternion = new THREE.Quaternion()
+  const worldScale = new THREE.Vector3()
+  mesh.getWorldPosition(start)
+  mesh.getWorldQuaternion(worldQuaternion)
+  mesh.getWorldScale(worldScale)
   bloom.remove(mesh)
   world.add(mesh)
-  const start = new THREE.Vector3()
-  mesh.getWorldPosition(start)
   mesh.position.copy(start)
+  mesh.quaternion.copy(worldQuaternion)
+  mesh.scale.copy(worldScale)
   mesh.rotation.z += (Math.random() - 0.5) * 0.8
   const end = mesh.position.clone().add(new THREE.Vector3((Math.random() - 0.5) * 2.4, -2.4 - Math.random() * 1.3, 0.8 + Math.random()))
   const fallDuration = 6.4 + Math.random() * 1.8
@@ -380,8 +410,8 @@ function dropPetal(item: typeof petals[number]) {
 
 const raycaster = new THREE.Raycaster()
 const pointer = new THREE.Vector2(10, 10)
-const interactionSphere = new THREE.Mesh(new THREE.SphereGeometry(1.9, 20, 16), new THREE.MeshBasicMaterial({ visible: false }))
-interactionSphere.position.set(-0.15, 3.65, 0.15)
+const interactionSphere = new THREE.Mesh(new THREE.SphereGeometry(1.55, 20, 16), new THREE.MeshBasicMaterial({ visible: false }))
+interactionSphere.position.set(-0.15, 3.55, 0.15)
 world.add(interactionSphere)
 let hover = false
 let lastDrop = 0
@@ -406,6 +436,20 @@ function render() {
   const t = clock.getElapsedTime()
   mouseSmooth.lerp(mouseTarget, 0.035)
   starMat.uniforms.uTime.value = t
+  const streamAttr = streamGeometry.attributes.position as THREE.BufferAttribute
+  for (let i = 0; i < streamAttr.count; i++) {
+    const i3 = i * 3
+    const seed = streamSeeds[i]
+    streamAttr.array[i3] += 0.0018 + seed * 0.0022
+    streamAttr.array[i3 + 1] += 0.0006 + Math.sin(t * 0.32 + seed * 18) * 0.0012
+    if (streamAttr.array[i3] > 8.2) {
+      streamAttr.array[i3] = -0.2 + Math.random() * 0.5
+      streamAttr.array[i3 + 1] = 4.0 + Math.random() * 0.8
+      streamAttr.array[i3 + 2] = -1.8 - Math.random() * 2.5
+    }
+  }
+  streamAttr.needsUpdate = true
+  streamMaterial.opacity = 0.48 + Math.sin(t * 0.42) * 0.09
   bloom.rotation.z = Math.sin(t * 0.28) * 0.025 + mouseSmooth.x * 0.055
   bloom.rotation.x = Math.sin(t * 0.2) * 0.018 - mouseSmooth.y * 0.045
   bloom.rotation.y = Math.sin(t * 0.16) * 0.025 + mouseSmooth.x * 0.035
@@ -418,7 +462,7 @@ function render() {
   raycaster.setFromCamera(pointer, camera)
   const hit = raycaster.intersectObject(interactionSphere).length > 0
   hover = hit
-  if (hit && t - lastDrop > 4.8 && petals.filter(p => p.dropped).length < 8) {
+  if (hit && t - lastDrop > 5.5 && petals.filter(p => p.dropped).length < 8) {
     const next = petals.find(p => !p.dropped)
     if (next) {
       dropPetal(next)
