@@ -133,6 +133,29 @@ const beyondWorld = new THREE.Group()
 beyondWorld.visible = true
 scene.add(beyondWorld)
 
+// The second world needs a readable atmosphere and a continuous ground plane.
+// The original global fog swallowed the distant geometry after the camera crossed the gate.
+const horizonFloorMaterial = new THREE.MeshStandardMaterial({
+  color: '#263b49',
+  metalness: 0.22,
+  roughness: 0.78,
+  emissive: '#102633',
+  emissiveIntensity: 0.42,
+})
+const horizonFloor = new THREE.Mesh(new THREE.PlaneGeometry(180, 220, 1, 1), horizonFloorMaterial)
+horizonFloor.rotation.x = -Math.PI / 2
+horizonFloor.position.set(1.75, -4.18, -132)
+beyondWorld.add(horizonFloor)
+
+const horizonFill = new THREE.HemisphereLight('#b9dced', '#182a37', 1.55)
+beyondWorld.add(horizonFill)
+const horizonKey = new THREE.DirectionalLight('#b8d9e8', 2.1)
+horizonKey.position.set(-18, 26, -48)
+beyondWorld.add(horizonKey)
+const horizonRim = new THREE.PointLight('#70c7e8', 52, 150)
+horizonRim.position.set(1.75, 4, -92)
+beyondWorld.add(horizonRim)
+
 // A distant, restrained horizon beacon. Never place a large opaque sphere near the camera.
 const horizonCore = new THREE.Mesh(
   new THREE.SphereGeometry(0.62, 32, 32),
@@ -145,11 +168,11 @@ const horizonRings: THREE.Mesh[] = []
 for (let i = 0; i < 7; i++) {
   const radius = 2.4 + i * 0.92
   const ring = new THREE.Mesh(
-    new THREE.TorusGeometry(radius, 0.018 + (i % 3) * 0.009, 8, 180),
+    new THREE.TorusGeometry(radius, 0.035 + (i % 3) * 0.012, 10, 180),
     new THREE.MeshBasicMaterial({
-      color: i % 2 ? '#6caecb' : '#c1e7f3',
+      color: i % 2 ? '#80c8e4' : '#d4f0fb',
       transparent: true,
-      opacity: 0.28 - i * 0.025,
+      opacity: 0.48 - i * 0.045,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     })
@@ -165,11 +188,11 @@ for (let i = 0; i < 7; i++) {
 // Vast, broken architectural fins recede into the new dimension.
 const horizonStructures: THREE.Group[] = []
 const horizonMaterial = new THREE.MeshStandardMaterial({
-  color: '#7894a3',
-  metalness: 0.62,
-  roughness: 0.26,
-  emissive: '#183747',
-  emissiveIntensity: 0.28,
+  color: '#91adba',
+  metalness: 0.34,
+  roughness: 0.42,
+  emissive: '#294b5d',
+  emissiveIntensity: 0.52,
 })
 for (let i = 0; i < 34; i++) {
   const side = i % 2 === 0 ? -1 : 1
@@ -206,7 +229,7 @@ for (let i = 0; i < 13; i++) {
   beyondWorld.add(path)
 }
 
-const horizonLight = new THREE.PointLight('#8bd5f0', 38, 115)
+const horizonLight = new THREE.PointLight('#8bd5f0', 54, 145)
 horizonLight.position.set(1.75, 1.5, -132)
 beyondWorld.add(horizonLight)
 
@@ -292,6 +315,7 @@ enterButton.addEventListener('click', () => {
   hasEntered = true
   enterButton.disabled = true
   document.body.classList.add('is-traversing')
+  gsap.to(scene.fog, { density: 0.0045, duration: 4.5, ease: 'power2.out' })
   eyebrow.textContent = 'THRESHOLD BREACHED'
   headline.innerHTML = 'BEYOND<br /><em>THE KNOWN</em>'
   intro.textContent = 'The first world falls away. Something vast is waiting beyond it.'
@@ -382,7 +406,7 @@ function animate() {
   horizonStructures.forEach((structure, i) => {
     structure.rotation.z = Math.sin(elapsed * 0.12 + i * 0.9) * 0.018
   })
-  horizonLight.intensity = 34 + Math.sin(elapsed * 0.32) * 6
+  horizonLight.intensity = 48 + Math.sin(elapsed * 0.32) * 8
   horizonCore.scale.setScalar(1 + Math.sin(elapsed * 0.24) * 0.035)
 
   renderer.render(scene, camera)
