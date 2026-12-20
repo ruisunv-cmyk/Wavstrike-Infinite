@@ -137,13 +137,13 @@ addEventListener('pointermove', (event) => {
   targetMouse.x = (event.clientX / innerWidth) * 2 - 1
   targetMouse.y = -(event.clientY / innerHeight) * 2 + 1
 })
-addEventListener('scroll', () => {
-  targetScroll = Math.min(scrollY / Math.max(innerHeight * 1.3, 1), 1)
+addEventListener('wheel', (event) => {
+  targetScroll = THREE.MathUtils.clamp(targetScroll + event.deltaY * 0.00055, 0, 1)
 }, { passive: true })
 
 enterButton.addEventListener('click', () => {
   entered = true
-  gsap.to(window, { duration: 2.2, scrollTo: { y: innerHeight * 1.3 }, ease: 'power3.inOut' })
+  targetScroll = 1
   headline.innerHTML = 'BEYOND<br /><em>THE KNOWN</em>'
   eyebrow.textContent = 'A NEW DIMENSION AWAITS'
   intro.textContent = 'The threshold is only the beginning.'
