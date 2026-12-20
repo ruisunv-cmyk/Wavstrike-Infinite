@@ -133,16 +133,17 @@ const beyondWorld = new THREE.Group()
 beyondWorld.visible = true
 scene.add(beyondWorld)
 
+// A distant, restrained horizon beacon. Never place a large opaque sphere near the camera.
 const horizonCore = new THREE.Mesh(
-  new THREE.SphereGeometry(2.8, 48, 48),
-  new THREE.MeshBasicMaterial({ color: '#b9e6f5', transparent: true, opacity: 0.08 })
+  new THREE.SphereGeometry(0.62, 32, 32),
+  new THREE.MeshBasicMaterial({ color: '#b9e6f5', transparent: true, opacity: 0.12, depthWrite: false })
 )
-horizonCore.position.set(1.75, 0.2, -55)
+horizonCore.position.set(1.75, 0.2, -132)
 beyondWorld.add(horizonCore)
 
 const horizonRings: THREE.Mesh[] = []
 for (let i = 0; i < 7; i++) {
-  const radius = 3.8 + i * 1.42
+  const radius = 2.4 + i * 0.92
   const ring = new THREE.Mesh(
     new THREE.TorusGeometry(radius, 0.018 + (i % 3) * 0.009, 8, 180),
     new THREE.MeshBasicMaterial({
@@ -153,10 +154,10 @@ for (let i = 0; i < 7; i++) {
       depthWrite: false,
     })
   )
-  ring.position.set(1.75, 0.2, -39 - i * 5.2)
+  ring.position.set(1.75, 0.2, -88 - i * 8.5)
   ring.rotation.z = (i - 3) * 0.11
   ring.rotation.y = (i - 3) * 0.075
-  ring.scale.y = 0.72 + i * 0.035
+  ring.scale.y = 0.78 + i * 0.025
   beyondWorld.add(ring)
   horizonRings.push(ring)
 }
@@ -172,16 +173,16 @@ const horizonMaterial = new THREE.MeshStandardMaterial({
 })
 for (let i = 0; i < 34; i++) {
   const side = i % 2 === 0 ? -1 : 1
-  const depth = -30 - Math.random() * 62
-  const height = 2.5 + Math.random() * 10
-  const width = 0.18 + Math.random() * 1.15
+  const depth = -82 - Math.random() * 88
+  const height = 2.2 + Math.random() * 6.2
+  const width = 0.12 + Math.random() * 0.72
   const shardGroup = new THREE.Group()
   const shard = new THREE.Mesh(new THREE.BoxGeometry(width, height, 0.35 + Math.random() * 0.8), horizonMaterial)
   shard.position.y = height * 0.5 - 2.5
   shard.rotation.z = (Math.random() - 0.5) * 0.16
   shard.castShadow = true
   shardGroup.add(shard)
-  shardGroup.position.set(1.75 + side * (5 + Math.random() * 17), -1.5 + Math.random() * 3, depth)
+  shardGroup.position.set(1.75 + side * (8 + Math.random() * 15), -1.2 + Math.random() * 2.4, depth)
   shardGroup.rotation.y = (Math.random() - 0.5) * 0.22
   beyondWorld.add(shardGroup)
   horizonStructures.push(shardGroup)
@@ -197,16 +198,16 @@ const pathMaterial = new THREE.MeshBasicMaterial({
 for (let i = 0; i < 13; i++) {
   const x = 1.75 + (i - 6) * 1.05
   const curve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(x * 0.35 + 1.75, -3.7, -27),
-    new THREE.Vector3(x + 1.75, -3.2 + Math.sin(i) * 0.5, -43),
-    new THREE.Vector3(1.75 + (i - 6) * 0.18, -2.8, -74),
+    new THREE.Vector3(x * 0.35 + 1.75, -3.7, -72),
+    new THREE.Vector3(x + 1.75, -3.2 + Math.sin(i) * 0.5, -112),
+    new THREE.Vector3(1.75 + (i - 6) * 0.18, -2.8, -165),
   ])
   const path = new THREE.Mesh(new THREE.TubeGeometry(curve, 64, 0.012, 5, false), pathMaterial)
   beyondWorld.add(path)
 }
 
-const horizonLight = new THREE.PointLight('#8bd5f0', 85, 90)
-horizonLight.position.set(1.75, 1.5, -54)
+const horizonLight = new THREE.PointLight('#8bd5f0', 38, 115)
+horizonLight.position.set(1.75, 1.5, -132)
 beyondWorld.add(horizonLight)
 
 // Fine atmospheric points: positions remain static; all motion and mouse response run in the vertex shader.
@@ -381,7 +382,7 @@ function animate() {
   horizonStructures.forEach((structure, i) => {
     structure.rotation.z = Math.sin(elapsed * 0.12 + i * 0.9) * 0.018
   })
-  horizonLight.intensity = 78 + Math.sin(elapsed * 0.32) * 12
+  horizonLight.intensity = 34 + Math.sin(elapsed * 0.32) * 6
   horizonCore.scale.setScalar(1 + Math.sin(elapsed * 0.24) * 0.035)
 
   renderer.render(scene, camera)
