@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#080b12" />
+  <meta name="description" content="WAVSTRIKE INFINITE — a living mineral world." />
+  <title>WAVSTRIKE INFINITE — The Pale Horizon</title>
+</head>
+<body>
+  <div id="infinite-app">
+    <canvas id="world-canvas" aria-label="Interactive procedural 3D landscape"></canvas>
+    <div class="world-vignette"></div>
+    <header class="world-header">
+      <a class="world-logo" href="./index.html">WAVSTRIKE<span>®</span></a>
+      <div class="world-index">INFINITE WORLDS <i>—</i> 002</div>
+      <button class="world-audio" id="world-audio" type="button">SOUND <b>OFF</b></button>
+    </header>
+    <main class="world-copy" id="world-copy">
+      <p class="world-kicker">A LANDSCAPE BETWEEN REALITIES</p>
+      <h1>THE PALE<br /><em>HORIZON</em></h1>
+      <p class="world-description">A quiet world, shaped by time and light.<br />Follow the traces beneath the surface.</p>
+      <button class="world-enter" id="world-enter"><span>DESCEND INTO THE UNKNOWN</span><i>↘</i></button>
+    </main>
+    <div class="world-coordinates"><span>46° 48′ N</span><span>NO FIXED DESTINATION</span></div>
+    <div class="world-scroll" id="world-scroll">SCROLL TO MOVE THROUGH THE WORLD <span>↓</span></div>
+    <div class="world-loader" id="world-loader"><span class="loader-symbol">W.</span><span class="loader-line"></span><small>GENERATING LANDSCAPE</small></div>
+  </div>
+  <script type="module" src="/src/engine.ts"></script>
+</body>
+</html>
