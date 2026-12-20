@@ -127,6 +127,88 @@ ground.rotation.x = -Math.PI / 2
 ground.position.y = -4.12
 world.add(ground)
 
+// WORLD II — THE PALE HORIZON.
+// A traversable environment, not a second graphic layered over the first scene.
+const beyondWorld = new THREE.Group()
+beyondWorld.visible = true
+scene.add(beyondWorld)
+
+const horizonCore = new THREE.Mesh(
+  new THREE.SphereGeometry(2.8, 48, 48),
+  new THREE.MeshBasicMaterial({ color: '#b9e6f5', transparent: true, opacity: 0.08 })
+)
+horizonCore.position.set(1.75, 0.2, -55)
+beyondWorld.add(horizonCore)
+
+const horizonRings: THREE.Mesh[] = []
+for (let i = 0; i < 7; i++) {
+  const radius = 3.8 + i * 1.42
+  const ring = new THREE.Mesh(
+    new THREE.TorusGeometry(radius, 0.018 + (i % 3) * 0.009, 8, 180),
+    new THREE.MeshBasicMaterial({
+      color: i % 2 ? '#6caecb' : '#c1e7f3',
+      transparent: true,
+      opacity: 0.28 - i * 0.025,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    })
+  )
+  ring.position.set(1.75, 0.2, -39 - i * 5.2)
+  ring.rotation.z = (i - 3) * 0.11
+  ring.rotation.y = (i - 3) * 0.075
+  ring.scale.y = 0.72 + i * 0.035
+  beyondWorld.add(ring)
+  horizonRings.push(ring)
+}
+
+// Vast, broken architectural fins recede into the new dimension.
+const horizonStructures: THREE.Group[] = []
+const horizonMaterial = new THREE.MeshStandardMaterial({
+  color: '#7894a3',
+  metalness: 0.62,
+  roughness: 0.26,
+  emissive: '#183747',
+  emissiveIntensity: 0.28,
+})
+for (let i = 0; i < 34; i++) {
+  const side = i % 2 === 0 ? -1 : 1
+  const depth = -30 - Math.random() * 62
+  const height = 2.5 + Math.random() * 10
+  const width = 0.18 + Math.random() * 1.15
+  const shardGroup = new THREE.Group()
+  const shard = new THREE.Mesh(new THREE.BoxGeometry(width, height, 0.35 + Math.random() * 0.8), horizonMaterial)
+  shard.position.y = height * 0.5 - 2.5
+  shard.rotation.z = (Math.random() - 0.5) * 0.16
+  shard.castShadow = true
+  shardGroup.add(shard)
+  shardGroup.position.set(1.75 + side * (5 + Math.random() * 17), -1.5 + Math.random() * 3, depth)
+  shardGroup.rotation.y = (Math.random() - 0.5) * 0.22
+  beyondWorld.add(shardGroup)
+  horizonStructures.push(shardGroup)
+}
+
+// Fine luminous paths converge toward the distant horizon.
+const pathMaterial = new THREE.MeshBasicMaterial({
+  color: '#79c3df',
+  transparent: true,
+  opacity: 0.24,
+  blending: THREE.AdditiveBlending,
+})
+for (let i = 0; i < 13; i++) {
+  const x = 1.75 + (i - 6) * 1.05
+  const curve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(x * 0.35 + 1.75, -3.7, -27),
+    new THREE.Vector3(x + 1.75, -3.2 + Math.sin(i) * 0.5, -43),
+    new THREE.Vector3(1.75 + (i - 6) * 0.18, -2.8, -74),
+  ])
+  const path = new THREE.Mesh(new THREE.TubeGeometry(curve, 64, 0.012, 5, false), pathMaterial)
+  beyondWorld.add(path)
+}
+
+const horizonLight = new THREE.PointLight('#8bd5f0', 85, 90)
+horizonLight.position.set(1.75, 1.5, -54)
+beyondWorld.add(horizonLight)
+
 // Fine atmospheric points: positions remain static; all motion and mouse response run in the vertex shader.
 const particleCount = 18000
 const positions = new Float32Array(particleCount * 3)
@@ -191,6 +273,9 @@ let scrollProgress = 0
 let targetScroll = 0
 let soundOn = false
 let audioContext: AudioContext | null = null
+let isTraversing = false
+let hasEntered = false
+const cameraTarget = new THREE.Vector3(1.25, -0.1, -2.0)
 
 addEventListener('pointermove', (event) => {
   targetMouse.x = (event.clientX / innerWidth) * 2 - 1
@@ -201,12 +286,43 @@ addEventListener('wheel', (event) => {
 }, { passive: true })
 
 enterButton.addEventListener('click', () => {
-  targetScroll = 1
+  if (isTraversing || hasEntered) return
+  isTraversing = true
+  hasEntered = true
+  enterButton.disabled = true
+  document.body.classList.add('is-traversing')
+  eyebrow.textContent = 'THRESHOLD BREACHED'
   headline.innerHTML = 'BEYOND<br /><em>THE KNOWN</em>'
-  eyebrow.textContent = 'A NEW DIMENSION AWAITS'
-  intro.textContent = 'The threshold is only the beginning.'
-  enterButton.innerHTML = '<span>CONTINUE DESCENDING</span><i>↘</i>'
+  intro.textContent = 'The first world falls away. Something vast is waiting beyond it.'
+  enterButton.innerHTML = '<span>ENTERING THE PALE HORIZON</span><i>↘</i>'
   scrollHint.classList.add('visible')
+
+  gsap.to(portalMaterial.uniforms.uTime, { value: 100, duration: 0.1 })
+  gsap.to(camera.position, {
+    x: 1.75,
+    y: 0.15,
+    z: -47,
+    duration: 9.5,
+    ease: 'power3.inOut',
+  })
+  gsap.to(cameraTarget, {
+    x: 1.75,
+    y: 0.15,
+    z: -62,
+    duration: 9.5,
+    ease: 'power3.inOut',
+  })
+  gsap.to(portalLight, { intensity: 65, distance: 30, duration: 2.2, ease: 'power2.out' })
+  gsap.to(portalMaterial.uniforms.uMouse.value, { x: 0, y: 0, duration: 1.2 })
+  gsap.delayedCall(9.5, () => {
+    isTraversing = false
+    eyebrow.textContent = 'WORLD 002 / THE PALE HORIZON'
+    headline.innerHTML = 'THE PALE<br /><em>HORIZON</em>'
+    intro.textContent = 'You have crossed the threshold. The universe continues.'
+    enterButton.innerHTML = '<span>YOU ARE SOMEWHERE ELSE</span><i>∞</i>'
+    enterButton.disabled = true
+    scrollHint.classList.remove('visible')
+  })
 })
 
 document.querySelector('#sound-toggle')?.addEventListener('click', () => {
@@ -238,11 +354,17 @@ function animate() {
   particleMaterial.uniforms.uTime.value = elapsed
   particleMaterial.uniforms.uMouse.value.copy(mouse)
 
-  camera.position.x += (1.15 + mouse.x * 0.52 - camera.position.x) * 0.022
-  camera.position.y += (1.8 + mouse.y * 0.28 - camera.position.y) * 0.022
-  scrollProgress += (targetScroll - scrollProgress) * 0.025
-  camera.position.z = 15.5 - scrollProgress * 8.6
-  camera.lookAt(1.25, -0.1 - scrollProgress * 1.1, -2.0 - scrollProgress * 5.2)
+  if (!isTraversing && !hasEntered) {
+    camera.position.x += (1.15 + mouse.x * 0.52 - camera.position.x) * 0.022
+    camera.position.y += (1.8 + mouse.y * 0.28 - camera.position.y) * 0.022
+    scrollProgress += (targetScroll - scrollProgress) * 0.025
+    camera.position.z = 15.5 - scrollProgress * 8.6
+    cameraTarget.set(1.25, -0.1 - scrollProgress * 1.1, -2.0 - scrollProgress * 5.2)
+  } else if (hasEntered && !isTraversing) {
+    camera.position.x += (1.75 + mouse.x * 0.12 - camera.position.x) * 0.008
+    camera.position.y += (0.15 + mouse.y * 0.08 - camera.position.y) * 0.008
+  }
+  camera.lookAt(cameraTarget)
 
   gate.rotation.y = Math.sin(elapsed * 0.12) * 0.012
   gate.position.y = Math.sin(elapsed * 0.22) * 0.035
@@ -252,6 +374,15 @@ function animate() {
   fins.forEach((mesh, i) => {
     mesh.position.y += Math.sin(elapsed * 0.22 + i * 0.7) * 0.0009
   })
+  horizonRings.forEach((ring, i) => {
+    ring.rotation.z += (i % 2 ? 1 : -1) * 0.00035
+    ring.rotation.x = Math.sin(elapsed * 0.08 + i) * 0.035
+  })
+  horizonStructures.forEach((structure, i) => {
+    structure.rotation.z = Math.sin(elapsed * 0.12 + i * 0.9) * 0.018
+  })
+  horizonLight.intensity = 78 + Math.sin(elapsed * 0.32) * 12
+  horizonCore.scale.setScalar(1 + Math.sin(elapsed * 0.24) * 0.035)
 
   renderer.render(scene, camera)
   progressBar.style.transform = `scaleX(${scrollProgress})`
