@@ -1,22 +1,22 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700&display=swap');
 
-:root{font-family:Manrope,Arial,sans-serif;color:#e9f1f6;background:#090d16;font-synthesis:none;text-rendering:optimizeLegibility}
+:root{font-family:Manrope,Arial,sans-serif;color:#e9f1f6;background:#070b12;font-synthesis:none;text-rendering:optimizeLegibility}
 *{box-sizing:border-box}
 html,body,#app{margin:0;width:100%;height:100%;min-height:100%;overflow:hidden}
-body{background:#090d16}
+body{background:#070b12}
 #universe{position:fixed;inset:0;width:100%;height:100%;display:block}
-.grain{position:fixed;inset:0;pointer-events:none;opacity:.13;z-index:2;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.24'/%3E%3C/svg%3E")}
+.grain{position:fixed;inset:0;pointer-events:none;opacity:.09;z-index:2;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.2'/%3E%3C/svg%3E")}
 .topbar{position:fixed;z-index:5;top:0;left:0;width:100%;padding:34px 4.5vw;display:flex;align-items:center;justify-content:space-between}
 .wordmark{font-size:15px;font-weight:700;letter-spacing:.19em;color:#f1f6f9;text-decoration:none}
 .wordmark span{font:9px 'DM Mono',monospace;vertical-align:top;margin-left:3px;color:#91b9ce}
 .edition,.sound-toggle,.eyebrow,.coordinates,.scroll-hint,.loader small{font:10px 'DM Mono',monospace;letter-spacing:.17em;color:#9aafbd}
 .sound-toggle{border:1px solid #52657570;background:#111c28a6;color:#d9e7ef;padding:10px 14px;cursor:pointer;letter-spacing:.12em}
-.overlay{position:fixed;z-index:4;left:12vw;top:50%;transform:translateY(-44%);width:min(550px,76vw);pointer-events:none}
+.overlay{position:fixed;z-index:4;left:10.5vw;top:50%;transform:translateY(-44%);width:min(490px,40vw);pointer-events:none}
 .overlay button{pointer-events:auto}
 .eyebrow{margin:0 0 25px;color:#9dc8dc}
-h1{font-size:clamp(58px,9.2vw,132px);line-height:.84;letter-spacing:-.085em;font-weight:400;margin:0;color:#edf4f7}
+h1{font-size:clamp(58px,8.2vw,116px);line-height:.84;letter-spacing:-.085em;font-weight:400;margin:0;color:#edf4f7}
 h1 em{font-style:normal;font-weight:300;color:#9ebdce}
-.intro{font-size:13px;line-height:1.8;letter-spacing:.025em;color:#a9bac5;margin:30px 0 34px;max-width:330px}
+.intro{font-size:13px;line-height:1.8;letter-spacing:.025em;color:#a9bac5;margin:30px 0 34px;max-width:310px}
 .enter-button{display:flex;align-items:center;gap:32px;background:transparent;border:0;border-bottom:1px solid #a8c5d4;padding:0 0 13px;color:#eaf4f8;font:10px 'DM Mono',monospace;letter-spacing:.16em;cursor:pointer;transition:gap .3s,color .3s}
 .enter-button:hover{gap:48px;color:#9bd7ee}
 .enter-button i{font-style:normal;font-size:16px}
@@ -27,7 +27,7 @@ h1 em{font-style:normal;font-weight:300;color:#9ebdce}
 .scroll-hint span{height:1px;width:35px;background:#b6d4e2}
 .progress{position:fixed;z-index:5;bottom:0;left:0;width:100%;height:2px;background:#ffffff12}
 .progress span{display:block;width:100%;height:100%;background:#9ac9dd;transform:scaleX(0);transform-origin:left}
-.loader{position:fixed;z-index:10;inset:0;background:#090d16;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px}
+.loader{position:fixed;z-index:10;inset:0;background:#070b12;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px}
 .loader-mark{font-size:42px;letter-spacing:-.1em;color:#d9e9f1}
 .loader-track{width:120px;height:1px;background:#293a49;overflow:hidden}
 .loader-track span{display:block;height:100%;width:100%;background:#b6dbea;transform:translateX(-100%);animation:load 1.1s ease forwards}
