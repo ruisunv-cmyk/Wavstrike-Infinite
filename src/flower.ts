@@ -152,7 +152,7 @@ flower.add(bloom)
 // Parametric sculpted petal: cupped, tapered, thin at its rim, with fine luminous veins.
 function createPetalGeometry(length: number, width: number, tint: number) {
   const rows = 32, cols = 24
-  const vertices: number[] = [], normals: number[] = [], uvs: number[] = [], colors: number[] = [], indices: number[] = []
+  const vertices: number[] = [], uvs: number[] = [], colors: number[] = [], indices: number[] = []
   const base = new THREE.Color('#d6c9e5')
   const gold = new THREE.Color('#f3c28a')
   const lilac = new THREE.Color('#9a91c8')
@@ -262,7 +262,7 @@ function makeGoldDust(origin: THREE.Vector3) {
   const m = new THREE.PointsMaterial({ color: '#ffd18b', size: 0.035, transparent: true, opacity: 0.95, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true })
   const points = new THREE.Points(g, m)
   world.add(points)
-  dustParticles.push({ points, velocities: v, life: 0 })
+  dustParticles.push({ points, velocities: v, life: 0, material: m })
 }
 function dropPetal(item: typeof petals[number]) {
   if (item.dropped) return
