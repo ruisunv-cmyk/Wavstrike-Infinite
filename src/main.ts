@@ -13,60 +13,97 @@ const eyebrow = document.querySelector<HTMLElement>('#eyebrow')!
 const scrollHint = document.querySelector<HTMLElement>('#scroll-hint')!
 
 const scene = new THREE.Scene()
-scene.background = new THREE.Color('#090d16')
-scene.fog = new THREE.FogExp2('#101a29', 0.025)
+scene.background = new THREE.Color('#070b12')
+scene.fog = new THREE.FogExp2('#111c2a', 0.018)
 
-const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.1, 180)
-camera.position.set(0, 2.1, 13)
+const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.1, 220)
+camera.position.set(1.15, 1.8, 15.5)
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' })
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75))
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.65))
 renderer.setSize(innerWidth, innerHeight)
 renderer.outputColorSpace = THREE.SRGBColorSpace
 renderer.toneMapping = THREE.ACESFilmicToneMapping
-renderer.toneMappingExposure = 1.15
+renderer.toneMappingExposure = 1.22
 
-scene.add(new THREE.HemisphereLight('#b9d9ee', '#111522', 1.45))
-const keyLight = new THREE.DirectionalLight('#d9efff', 3.2)
-keyLight.position.set(-5, 8, 7)
+scene.add(new THREE.HemisphereLight('#c9e3f0', '#101722', 1.25))
+const keyLight = new THREE.DirectionalLight('#e3f1f7', 3.4)
+keyLight.position.set(-4, 9, 8)
 scene.add(keyLight)
-const rimLight = new THREE.PointLight('#70b9df', 22, 35)
-rimLight.position.set(4, 1, -4)
+const rimLight = new THREE.PointLight('#69b9df', 34, 42)
+rimLight.position.set(5, 2, -4)
 scene.add(rimLight)
+const portalLight = new THREE.PointLight('#8acbe8', 26, 15)
+portalLight.position.set(1.6, 0.2, -1.2)
+scene.add(portalLight)
 
 const world = new THREE.Group()
 scene.add(world)
 
-const stone = new THREE.MeshStandardMaterial({ color: '#8799a8', metalness: 0.48, roughness: 0.32 })
-const brightStone = new THREE.MeshStandardMaterial({ color: '#d4e0e8', metalness: 0.62, roughness: 0.24 })
-const darkStone = new THREE.MeshStandardMaterial({ color: '#263747', metalness: 0.72, roughness: 0.3 })
+const materials = {
+  pale: new THREE.MeshStandardMaterial({ color: '#aebfca', metalness: 0.34, roughness: 0.28 }),
+  silver: new THREE.MeshStandardMaterial({ color: '#d1dce2', metalness: 0.58, roughness: 0.22 }),
+  shadow: new THREE.MeshStandardMaterial({ color: '#263746', metalness: 0.62, roughness: 0.31 }),
+  dark: new THREE.MeshStandardMaterial({ color: '#101b27', metalness: 0.48, roughness: 0.36 }),
+  edge: new THREE.MeshStandardMaterial({ color: '#7894a5', metalness: 0.72, roughness: 0.2 }),
+}
 
-function block(w: number, h: number, d: number, x: number, y: number, z: number, material = stone) {
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material)
+function architecturalBlock(parent: THREE.Object3D, w: number, h: number, d: number, x: number, y: number, z: number, material: THREE.Material, bevel = false) {
+  const geometry = bevel
+    ? new THREE.BoxGeometry(w, h, d, 2, 2, 2)
+    : new THREE.BoxGeometry(w, h, d)
+  const mesh = new THREE.Mesh(geometry, material)
   mesh.position.set(x, y, z)
   mesh.castShadow = true
   mesh.receiveShadow = true
-  world.add(mesh)
+  parent.add(mesh)
   return mesh
 }
 
-// Monumental gate: layered, deliberately asymmetric architectural geometry.
+// THE FIRST GATE: an asymmetrical monumental structure with layered reveals.
 const gate = new THREE.Group()
+gate.position.x = 1.75
 world.add(gate)
-const left = block(0.72, 7.2, 0.9, -2.35, 0.4, 0, brightStone)
-const right = block(0.52, 6.1, 0.82, 2.2, 0.0, -0.2, stone)
-const lintel = block(5.2, 0.55, 0.92, -0.05, 3.95, 0, brightStone)
-const base = block(5.6, 0.32, 1.3, 0, -3.25, 0, darkStone)
-gate.add(left, right, lintel, base)
-const innerFrame = new THREE.Mesh(new THREE.BoxGeometry(3.45, 5.25, 0.12), darkStone)
-innerFrame.position.set(-0.05, 0.1, -0.52)
-gate.add(innerFrame)
 
-for (let i = 0; i < 7; i++) {
-  const rib = block(0.07, 5.4 - i * 0.12, 0.12, -1.6 + i * 0.53, 0.05, -0.64, i % 2 ? stone : brightStone)
-  gate.add(rib)
+architecturalBlock(gate, 0.82, 8.0, 1.15, -2.0, 0.0, 0.0, materials.silver)
+architecturalBlock(gate, 0.58, 6.65, 1.0, 2.05, -0.28, -0.28, materials.pale)
+architecturalBlock(gate, 5.05, 0.72, 1.22, -0.05, 4.05, 0.0, materials.silver)
+architecturalBlock(gate, 5.75, 0.34, 1.65, 0.0, -4.05, 0.15, materials.shadow)
+architecturalBlock(gate, 0.18, 5.7, 0.35, -1.34, -0.02, -0.69, materials.edge)
+architecturalBlock(gate, 0.16, 5.35, 0.34, 1.36, -0.22, -0.67, materials.edge)
+architecturalBlock(gate, 3.6, 0.12, 0.34, 0.0, 3.38, -0.68, materials.edge)
+
+// Deep inset layers create an architectural threshold rather than a flat doorway.
+architecturalBlock(gate, 3.7, 5.65, 0.16, 0.0, -0.05, -0.78, materials.dark)
+for (let i = 0; i < 9; i++) {
+  const x = -1.58 + i * 0.395
+  architecturalBlock(gate, 0.035, 5.25 - Math.abs(4 - i) * 0.09, 0.08, x, -0.02, -0.91, i % 2 ? materials.edge : materials.silver)
 }
 
+// Floating cut-stone fins and distant monoliths establish scale and perspective.
+const fins: THREE.Mesh[] = []
+for (let i = 0; i < 24; i++) {
+  const side = i % 2 === 0 ? -1 : 1
+  const depth = -2.5 - Math.random() * 18
+  const height = 0.9 + Math.random() * 4.2
+  const width = 0.12 + Math.random() * 0.62
+  const fin = architecturalBlock(world, width, height, 0.28 + Math.random() * 0.55,
+    gate.position.x + side * (3.1 + Math.random() * 6.5), -3.35 + height / 2 + Math.random() * 0.8,
+    depth, i % 4 === 0 ? materials.silver : materials.pale)
+  fin.rotation.z = (Math.random() - 0.5) * 0.12
+  fin.rotation.y = (Math.random() - 0.5) * 0.18
+  fins.push(fin)
+}
+
+// A few enormous distant slabs are deliberately softened by atmospheric fog.
+for (let i = 0; i < 7; i++) {
+  const slab = architecturalBlock(world, 0.28 + Math.random() * 0.8, 4 + Math.random() * 5, 0.35,
+    gate.position.x + (Math.random() - 0.5) * 20, -1.2, -18 - Math.random() * 25,
+    materials.shadow)
+  slab.rotation.z = (Math.random() - 0.5) * 0.08
+}
+
+// Portal surface: shader-generated depth, turbulence and a soft elliptical aperture.
 const portalMaterial = new THREE.ShaderMaterial({
   vertexShader: portalVertexShader,
   fragmentShader: portalFragmentShader,
@@ -74,60 +111,85 @@ const portalMaterial = new THREE.ShaderMaterial({
   transparent: true,
   depthWrite: false,
   side: THREE.DoubleSide,
+  blending: THREE.AdditiveBlending,
 })
-const portal = new THREE.Mesh(new THREE.PlaneGeometry(3.25, 5.1, 1, 1), portalMaterial)
-portal.position.set(-0.05, 0.1, -0.42)
+const portal = new THREE.Mesh(new THREE.PlaneGeometry(3.5, 5.65, 1, 1), portalMaterial)
+portal.position.set(0, -0.05, -0.98)
 gate.add(portal)
 
-// Floating monoliths frame the gate and give the camera a sense of scale.
-const monoliths: THREE.Mesh[] = []
-for (let i = 0; i < 18; i++) {
-  const height = 0.8 + Math.random() * 3.2
-  const mesh = new THREE.Mesh(
-    new THREE.BoxGeometry(0.16 + Math.random() * 0.55, height, 0.2 + Math.random() * 0.5),
-    i % 3 === 0 ? brightStone : stone,
-  )
-  const side = i % 2 ? 1 : -1
-  mesh.position.set(side * (3.7 + Math.random() * 5.5), -2.7 + height / 2 + Math.random() * 1.1, -3 - Math.random() * 13)
-  mesh.rotation.z = (Math.random() - 0.5) * 0.16
-  world.add(mesh)
-  monoliths.push(mesh)
-}
+const haloMaterial = new THREE.MeshBasicMaterial({ color: '#83c8e8', transparent: true, opacity: 0.22, side: THREE.DoubleSide })
+const halo = new THREE.Mesh(new THREE.TorusGeometry(1.55, 0.035, 12, 100), haloMaterial)
+halo.scale.y = 1.62
+halo.position.set(0, -0.05, -0.88)
+gate.add(halo)
 
-// A large dark reflective plane anchors the architecture.
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(100, 100), new THREE.MeshStandardMaterial({ color: '#101a26', metalness: 0.35, roughness: 0.48 }))
+// Reflective dark ground with a restrained pool of portal light.
+const groundMaterial = new THREE.MeshStandardMaterial({ color: '#0b1520', metalness: 0.42, roughness: 0.28 })
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(150, 150), groundMaterial)
 ground.rotation.x = -Math.PI / 2
-ground.position.y = -3.45
+ground.position.y = -4.12
 world.add(ground)
 
-// GPU-rendered point cloud. CPU updates are limited to a small interaction field.
-const particleCount = 12000
+// Fine atmospheric points: positions remain static; all motion and mouse response run in the vertex shader.
+const particleCount = 18000
 const positions = new Float32Array(particleCount * 3)
-const basePositions = new Float32Array(particleCount * 3)
-const sizes = new Float32Array(particleCount)
+const seeds = new Float32Array(particleCount)
 for (let i = 0; i < particleCount; i++) {
   const i3 = i * 3
-  const radius = 3 + Math.random() * 13
+  const radius = 4 + Math.random() * 23
   const angle = Math.random() * Math.PI * 2
-  positions[i3] = Math.cos(angle) * radius
-  positions[i3 + 1] = (Math.random() - 0.5) * 11
-  positions[i3 + 2] = -Math.random() * 20
-  basePositions.set(positions.slice(i3, i3 + 3), i3)
-  sizes[i] = 0.5 + Math.random() * 1.5
+  positions[i3] = gate.position.x + Math.cos(angle) * radius
+  positions[i3 + 1] = (Math.random() - 0.5) * 15
+  positions[i3 + 2] = -Math.random() * 38
+  seeds[i] = Math.random()
 }
 const particleGeometry = new THREE.BufferGeometry()
 particleGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3))
-particleGeometry.setAttribute('aSize', new THREE.BufferAttribute(sizes, 1))
-const particleMaterial = new THREE.PointsMaterial({ color: '#a9d6e9', size: 0.035, transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending })
+particleGeometry.setAttribute('aSeed', new THREE.BufferAttribute(seeds, 1))
+const particleMaterial = new THREE.ShaderMaterial({
+  uniforms: {
+    uTime: { value: 0 },
+    uMouse: { value: new THREE.Vector2(0, 0) },
+    uPixelRatio: { value: renderer.getPixelRatio() },
+  },
+  vertexShader: `
+    attribute float aSeed;
+    uniform float uTime;
+    uniform float uPixelRatio;
+    uniform vec2 uMouse;
+    varying float vAlpha;
+    void main() {
+      vec3 p = position;
+      float drift = sin(uTime * (0.12 + aSeed * 0.18) + aSeed * 50.0);
+      p.x += drift * 0.12;
+      p.y += cos(uTime * 0.16 + aSeed * 42.0) * 0.10;
+      vec2 screen = (modelViewMatrix * vec4(p, 1.0)).xy;
+      float influence = exp(-length(screen - uMouse * 7.0) * 0.42);
+      p.xy += normalize(p.xy - uMouse * 7.0) * influence * 0.18;
+      vec4 mvPosition = modelViewMatrix * vec4(p, 1.0);
+      gl_Position = projectionMatrix * mvPosition;
+      gl_PointSize = clamp((1.1 + aSeed * 1.5) * uPixelRatio * (18.0 / -mvPosition.z), 1.0, 4.0);
+      vAlpha = (0.18 + aSeed * 0.42) * smoothstep(0.0, 5.0, -mvPosition.z);
+    }
+  `,
+  fragmentShader: `
+    varying float vAlpha;
+    void main() {
+      vec2 p = gl_PointCoord - 0.5;
+      float d = length(p);
+      float alpha = (1.0 - smoothstep(0.12, 0.5, d)) * vAlpha;
+      gl_FragColor = vec4(0.62, 0.82, 0.93, alpha);
+    }
+  `,
+  transparent: true,
+  depthWrite: false,
+  blending: THREE.AdditiveBlending,
+})
 const particles = new THREE.Points(particleGeometry, particleMaterial)
 world.add(particles)
 
 const mouse = new THREE.Vector2()
 const targetMouse = new THREE.Vector2()
-const raycaster = new THREE.Raycaster()
-const pointerPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0)
-const pointerWorld = new THREE.Vector3()
-let entered = false
 let scrollProgress = 0
 let targetScroll = 0
 let soundOn = false
@@ -138,11 +200,10 @@ addEventListener('pointermove', (event) => {
   targetMouse.y = -(event.clientY / innerHeight) * 2 + 1
 })
 addEventListener('wheel', (event) => {
-  targetScroll = THREE.MathUtils.clamp(targetScroll + event.deltaY * 0.00055, 0, 1)
+  targetScroll = THREE.MathUtils.clamp(targetScroll + event.deltaY * 0.0005, 0, 1)
 }, { passive: true })
 
 enterButton.addEventListener('click', () => {
-  entered = true
   targetScroll = 1
   headline.innerHTML = 'BEYOND<br /><em>THE KNOWN</em>'
   eyebrow.textContent = 'A NEW DIMENSION AWAITS'
@@ -163,10 +224,10 @@ document.querySelector('#sound-toggle')?.addEventListener('click', () => {
     const gain = audioContext.createGain()
     oscillator.type = 'sine'
     oscillator.frequency.value = 54
-    gain.gain.value = 0.018
+    gain.gain.value = 0.012
     oscillator.connect(gain).connect(audioContext.destination)
     oscillator.start()
-    oscillator.stop(audioContext.currentTime + 0.18)
+    oscillator.stop(audioContext.currentTime + 0.25)
   }
 })
 
@@ -174,54 +235,40 @@ const clock = new THREE.Clock()
 function animate() {
   requestAnimationFrame(animate)
   const elapsed = clock.getElapsedTime()
-  const delta = Math.min(clock.getDelta(), 0.04)
-  mouse.lerp(targetMouse, 0.055)
+  mouse.lerp(targetMouse, 0.045)
   portalMaterial.uniforms.uTime.value = elapsed
   portalMaterial.uniforms.uMouse.value.copy(mouse)
+  particleMaterial.uniforms.uTime.value = elapsed
+  particleMaterial.uniforms.uMouse.value.copy(mouse)
 
-  camera.position.x += (mouse.x * 0.72 - camera.position.x) * 0.025
-  camera.position.y += (2.1 + mouse.y * 0.38 - camera.position.y) * 0.025
-  scrollProgress += (targetScroll - scrollProgress) * 0.035
-  camera.position.z = 13 - scrollProgress * 7.8
-  camera.rotation.x = -0.035 - scrollProgress * 0.075
-  camera.lookAt(0, -0.05 - scrollProgress * 0.8, -2.0 - scrollProgress * 3.5)
+  camera.position.x += (1.15 + mouse.x * 0.52 - camera.position.x) * 0.022
+  camera.position.y += (1.8 + mouse.y * 0.28 - camera.position.y) * 0.022
+  scrollProgress += (targetScroll - scrollProgress) * 0.025
+  camera.position.z = 15.5 - scrollProgress * 8.6
+  camera.lookAt(1.25, -0.1 - scrollProgress * 1.1, -2.0 - scrollProgress * 5.2)
 
-  gate.rotation.y = Math.sin(elapsed * 0.18) * 0.018
-  gate.position.y = Math.sin(elapsed * 0.32) * 0.045
-  monoliths.forEach((mesh, i) => {
-    mesh.position.y += Math.sin(elapsed * 0.45 + i) * delta * 0.025
+  gate.rotation.y = Math.sin(elapsed * 0.12) * 0.012
+  gate.position.y = Math.sin(elapsed * 0.22) * 0.035
+  halo.rotation.z = elapsed * 0.045
+  haloMaterial.opacity = 0.16 + Math.sin(elapsed * 0.7) * 0.045
+  portalLight.intensity = 22 + Math.sin(elapsed * 0.8) * 4
+  fins.forEach((mesh, i) => {
+    mesh.position.y += Math.sin(elapsed * 0.22 + i * 0.7) * 0.0009
   })
 
-  // Soft mouse repulsion in the near-field particle cloud.
-  raycaster.setFromCamera(mouse, camera)
-  raycaster.ray.intersectPlane(pointerPlane, pointerWorld)
-  const attribute = particleGeometry.attributes.position as THREE.BufferAttribute
-  for (let i = 0; i < particleCount; i++) {
-    const i3 = i * 3
-    const dx = positions[i3] - pointerWorld.x
-    const dy = positions[i3 + 1] - pointerWorld.y
-    const distanceSq = dx * dx + dy * dy
-    if (distanceSq < 3.2) {
-      const force = (1 - Math.sqrt(distanceSq) / 1.8) * 0.018
-      positions[i3] += dx * force
-      positions[i3 + 1] += dy * force
-    }
-    positions[i3] += (basePositions[i3] - positions[i3]) * 0.012
-    positions[i3 + 1] += (basePositions[i3 + 1] - positions[i3 + 1]) * 0.012
-  }
-  attribute.needsUpdate = true
   renderer.render(scene, camera)
-  progressBar.style.transform = `scaleX(${Math.max(scrollProgress, entered ? 0.04 : 0)})`
+  progressBar.style.transform = `scaleX(${scrollProgress})`
 }
 animate()
 
 function resize() {
   camera.aspect = innerWidth / innerHeight
   camera.updateProjectionMatrix()
-  renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 720 ? 1.25 : 1.75))
+  renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 720 ? 1.15 : 1.65))
   renderer.setSize(innerWidth, innerHeight)
+  particleMaterial.uniforms.uPixelRatio.value = renderer.getPixelRatio()
 }
 addEventListener('resize', resize)
 
-gsap.to(loader, { opacity: 0, duration: 0.8, delay: 0.7, onComplete: () => loader.remove() })
-gsap.from('.overlay > *', { y: 24, opacity: 0, duration: 1.1, stagger: 0.12, delay: 0.85, ease: 'power3.out' })
+gsap.to(loader, { opacity: 0, duration: 0.8, delay: 0.65, onComplete: () => loader.remove() })
+gsap.from('.overlay > *', { y: 22, opacity: 0, duration: 1.1, stagger: 0.12, delay: 0.8, ease: 'power3.out' })
