@@ -44,6 +44,8 @@ jobs:
           git add -A
           if ! git diff --cached --quiet; then
             git commit -m "Mirror Wavstrike-Lab into Wavstrike-Infinite"
+            git fetch origin main
+            git rebase origin/main
             git push origin HEAD:main
           fi
       - name: Prepare Pages artifact
