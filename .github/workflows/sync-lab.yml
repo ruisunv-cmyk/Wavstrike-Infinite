@@ -1,0 +1,57 @@
+name: Sync from Wavstrike-Lab
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: wavstrike-infinite-sync
+  cancel-in-progress: false
+jobs:
+  sync-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout Wavstrike-Infinite
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Checkout Wavstrike-Lab source
+        uses: actions/checkout@v4
+        with:
+          repository: ruisunv-cmyk/Wavstrike-Lab
+          ref: main
+          path: lab-source
+          persist-credentials: false
+      - name: Copy Lab site into Infinite
+        run: |
+          rsync -a --delete --exclude='.git' --exclude='.github' lab-source/ ./
+          rm -rf lab-source
+          for file in index.html elsewhere.html quiet-city.html pale-expanse.html silent-orbit.html way-back.html; do
+            sed -i 's#/Wavstrike-Lab#/Wavstrike-Infinite#g' "$file"
+          done
+      - name: Commit mirrored site
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Mirror Wavstrike-Lab into Wavstrike-Infinite"
+            git push origin HEAD:main
+          fi
+      - name: Prepare Pages artifact
+        run: |
+          mkdir -p "$RUNNER_TEMP/wavstrike-pages"
+          rsync -a --exclude='.git' --exclude='.github' ./ "$RUNNER_TEMP/wavstrike-pages/"
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/wavstrike-pages
+          include-hidden-files: true
+      - id: deployment
+        uses: actions/deploy-pages@v4
