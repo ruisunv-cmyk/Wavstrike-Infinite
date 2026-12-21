@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101619">
+<meta name="description" content="WAVSTRIKE — worlds beyond the familiar.">
+<title>WAVSTRIKE</title>
+<style>
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#101619}
+#experience{position:fixed;inset:0;width:100%;height:100%;display:block;border:0;background:#101619}
+#ambientAudio{display:none}
+.sound-control{
+ position:fixed;right:30px;bottom:27px;z-index:1000;width:34px;height:34px;padding:0;
+ border:0;background:transparent;color:rgba(246,249,249,.72);display:grid;place-items:center;
+ cursor:pointer;opacity:.76;transition:opacity .35s ease,color .35s ease;
+ -webkit-tap-highlight-color:transparent
+}
+.sound-control:hover,.sound-control:focus-visible{opacity:1;color:#fff;outline:none}
+.sound-control svg{width:17px;height:17px;display:block;overflow:visible}
+.sound-control .sound-wave{opacity:0;transition:opacity .25s ease}
+.sound-control.is-playing .sound-wave{opacity:.9}
+.sound-control.is-playing .sound-off{opacity:0}
+.sound-control .sound-off{opacity:.9;transition:opacity .25s ease}
+@media(max-width:760px){.sound-control{right:18px;bottom:18px;width:32px;height:32px}}
+</style>
+</head>
+<body>
+<iframe id="experience" title="WAVSTRIKE experience" allow="autoplay; fullscreen" allowfullscreen></iframe>
+<audio id="ambientAudio" src="./Weightless%20Glass.mp3?v=20261218" preload="auto" autoplay loop></audio>
+<button class="sound-control" id="soundControl" type="button" aria-label="Turn background music on" aria-pressed="false" title="Sound">
+ <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M4 10v4h3l4 3V7l-4 3H4Z"/>
+  <path class="sound-wave" d="M15 9.2a4 4 0 0 1 0 5.6M17.7 6.7a7.5 7.5 0 0 1 0 10.6"/>
+  <path class="sound-off" d="m16 9 5 6m0-6-5 6"/>
+ </svg>
+</button>
+<script>
+(() => {
+  const frame = document.getElementById('experience');
+  const audio = document.getElementById('ambientAudio');
+  const control = document.getElementById('soundControl');
+  const preferenceKey = 'wavstrike-sound-enabled';
+  const basePath = location.pathname.startsWith('/Wavstrike-Infinite') ? '/Wavstrike-Infinite' : '';
+  const routes = {
+    '/':'./home-content.html?v=20261221-lab',
+    '/elsewhere.html':'./scene-01-content.html?v=20261221-lab',
+    '/quiet-city.html':'./scene-02-content.html?v=20261221-lab',
+    '/pale-expanse.html':'./scene-03-content.html?v=20261221-lab',
+    '/silent-orbit.html':'./scene-04-content.html?v=20261221-lab',
+    '/way-back.html':'./scene-05-content.html?v=20261221-lab'
+  };
+  const normalizePath = path => {
+    let normalized = path || '/';
+    if (basePath && normalized.startsWith(basePath)) normalized = normalized.slice(basePath.length) || '/';
+    if (!normalized.startsWith('/')) normalized = '/' + normalized;
+    return Object.prototype.hasOwnProperty.call(routes, normalized) ? normalized : '/';
+  };
+  const readPreference = () => {
+    try { return localStorage.getItem(preferenceKey) !== 'false'; }
+    catch (_) { return true; }
+  };
+  const savePreference = value => {
+    try { localStorage.setItem(preferenceKey, String(value)); } catch (_) {}
+  };
+  let soundEnabled = readPreference();
+  let activePath = normalizePath(location.pathname);
+
+  const paint = playing => {
+    control.classList.toggle('is-playing', playing);
+    control.setAttribute('aria-pressed', String(playing));
+    control.setAttribute('aria-label', playing ? 'Turn background music off' : 'Turn background music on');
+    control.title = playing ? 'Turn sound off' : 'Turn sound on';
+  };
+  const attemptPlay = async () => {
+    if (!soundEnabled || !audio.paused) return;
+    try { await audio.play(); } catch (_) { paint(false); }
+  };
+  const setRoute = (path, pushState) => {
+    const normalized = normalizePath(path);
+    if (normalized === activePath && frame.getAttribute('src')) return;
+    activePath = normalized;
+    const publicPath = basePath + (normalized === '/' ? '/' : normalized);
+    if (pushState && location.pathname !== publicPath) history.pushState({wavstrike:true}, '', publicPath);
+    frame.src = routes[normalized];
+  };
+
+  frame.src = routes[activePath];
+  frame.addEventListener('load', () => {
+    try {
+      frame.contentWindow.document.documentElement.style.background = '#101619';
+    } catch (_) {}
+  });
+
+  window.addEventListener('message', event => {
+    if (event.origin !== location.origin || event.source !== frame.contentWindow || !event.data) return;
+    if (event.data.type === 'wavstrike:navigate') {
+      setRoute(event.data.path, true);
+    } else if (event.data.type === 'wavstrike:gesture') {
+      attemptPlay();
+    }
+  });
+
+  window.addEventListener('popstate', () => {
+    setRoute(location.pathname, false);
+  });
+
+  control.addEventListener('click', async () => {
+    if (!soundEnabled || audio.paused) {
+      soundEnabled = true;
+      savePreference(true);
+      await attemptPlay();
+    } else {
+      soundEnabled = false;
+      savePreference(false);
+      audio.pause();
+      paint(false);
+    }
+  });
+  audio.addEventListener('play', () => paint(true));
+  audio.addEventListener('pause', () => paint(false));
+  paint(false);
+  if (soundEnabled) attemptPlay();
+  else audio.pause();
+})();
+</script>
+</body>
+</html>

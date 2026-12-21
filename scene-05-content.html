@@ -1,0 +1,3050 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101316">
+  <meta name="description" content="WAVSTRIKE — a collection of worlds, experiments, objects, places and thoughts.">
+  <title>THE RETURNING LIGHT — WAVSTRIKE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500&family=Jost:wght@200;300;400&family=Michroma&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Megrim&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Major+Mono+Display&display=swap" rel="stylesheet">
+  <link href="https://fonts.cdnfonts.com/css/st-marie" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #101316;
+      --bg-soft: #171c20;
+      --ink: #e9e6df;
+      --muted: #a5a7a4;
+      --faint: rgba(233,230,223,.16);
+      --accent: #b8b6aa;
+      --serif: "Instrument Serif", "Times New Roman", serif;
+      --sans: "Inter", Arial, sans-serif;
+      --ease: cubic-bezier(.22,.61,.36,1);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-weight: 300;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { color: inherit; font: inherit; }
+    ::selection { background: #d7d1c3; color: #111; }
+
+    .grain {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+      opacity: .055;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+    }
+
+    .topline {
+      position: fixed;
+      z-index: 30;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 1px;
+      background: rgba(255,255,255,.08);
+    }
+
+    .topline span {
+      display: block;
+      height: 1px;
+      width: 0;
+      background: #d8d3c7;
+    }
+
+    .nav {
+      position: fixed;
+      z-index: 25;
+      top: 0;
+      left: 0;
+      width: 100%;
+      padding: 27px 5.5vw;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background .5s, padding .5s, border-color .5s;
+      border-bottom: 1px solid transparent;
+    }
+
+    .nav.scrolled {
+      padding-top: 17px;
+      padding-bottom: 17px;
+      background: rgba(16,19,22,.78);
+      backdrop-filter: blur(16px);
+      border-color: rgba(255,255,255,.07);
+    }
+
+    .brand {
+      font-family: 'Megrim', sans-serif;
+      font-size: 23px;
+      letter-spacing: .18em;
+      font-weight: 400;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: clamp(15px,2.6vw,38px);
+      align-items: center;
+    }
+
+    .nav-links a {
+      font-size: 9px;
+      letter-spacing: .2em;
+      color: rgba(233,230,223,.72);
+      transition: color .3s;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active { color: #fff; }
+
+    .menu-toggle {
+      display: none;
+      background: none;
+      border: 0;
+      letter-spacing: .18em;
+      font-size: 9px;
+      cursor: pointer;
+    }
+
+    /* HERO AND VIDEO */
+
+    .hero {
+      min-height: 100svh;
+      position: relative;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .hero-video {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+    }
+
+    .hero-shade {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background:
+        linear-gradient(
+          180deg,
+          rgba(7,10,12,.42) 0%,
+          rgba(7,10,12,.17) 42%,
+          rgba(7,10,12,.62) 100%
+        ),
+        linear-gradient(
+          90deg,
+          rgba(7,10,12,.22),
+          transparent 60%,
+          rgba(7,10,12,.15)
+        );
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      width: min(900px, 88vw);
+      padding: 120px 0 90px;
+      animation: arrive 1.6s var(--ease) both;
+    }
+
+    .eyebrow {
+      font-size: 9px;
+      letter-spacing: .38em;
+      text-transform: uppercase;
+      color: rgba(242,239,231,.72);
+    }
+
+    .hero h1 {
+      margin: 28px 0 24px;
+      font-family: var(--serif);
+      font-weight: 300;
+      font-size: clamp(76px,15vw,190px);
+      line-height: .78;
+      letter-spacing: -.045em;
+    }
+
+    .hero-sub {
+      margin: 0 auto;
+      font-size: 10px;
+      line-height: 2;
+      letter-spacing: .3em;
+      text-transform: uppercase;
+      color: rgba(242,239,231,.78);
+    }
+
+    .enter {
+      display: inline-flex;
+      align-items: center;
+      gap: 20px;
+      margin-top: 58px;
+      padding: 13px 0;
+      border: 0;
+      border-bottom: 1px solid rgba(233,230,223,.55);
+      background: transparent;
+      font-size: 9px;
+      letter-spacing: .32em;
+      cursor: pointer;
+      transition: gap .4s, border-color .4s;
+    }
+
+    .enter:hover {
+      gap: 31px;
+      border-color: #fff;
+    }
+
+    .enter span:last-child {
+      font-size: 16px;
+      line-height: 0;
+    }
+
+    .hero-foot {
+      position: absolute;
+      z-index: 2;
+      left: 5.5vw;
+      right: 5.5vw;
+      bottom: 30px;
+      display: flex;
+      justify-content: space-between;
+      color: rgba(233,230,223,.7);
+      font-size: 8px;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+    }
+
+    .scroll-mark {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .scroll-mark:before {
+      content: "";
+      display: block;
+      width: 34px;
+      height: 1px;
+      background: rgba(233,230,223,.5);
+    }
+
+    /* INTRODUCTION */
+
+    main { background: var(--bg); }
+
+    .intro {
+      padding: 150px 10vw 130px;
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 8vw;
+      align-items: start;
+    }
+
+    .section-index {
+      font-size: 9px;
+      letter-spacing: .25em;
+      color: var(--muted);
+    }
+
+    .intro h2 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(42px,6vw,78px);
+      line-height: .98;
+      font-weight: 300;
+    }
+
+    .intro-copy {
+      max-width: 540px;
+      padding-top: 9px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 2;
+    }
+
+    .intro-copy p { margin: 0 0 18px; }
+
+    /* COLLECTIONS */
+
+    .collections {
+      padding: 0 5.5vw 130px;
+    }
+
+    .collections-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--faint);
+      margin-bottom: 0;
+    }
+
+    .collections-head h2 {
+      margin: 0;
+      font-family: var(--serif);
+      font-weight: 300;
+      font-size: clamp(36px,5vw,62px);
+    }
+
+    .collections-head span {
+      font-size: 9px;
+      color: var(--muted);
+      letter-spacing: .2em;
+    }
+
+    .collection {
+      display: grid;
+      grid-template-columns: 90px minmax(180px,.9fr) 1.2fr 35px;
+      gap: 25px;
+      align-items: center;
+      min-height: 190px;
+      border-bottom: 1px solid var(--faint);
+      transition: padding .45s var(--ease), background .45s;
+      padding: 28px 12px;
+    }
+
+    .collection:hover {
+      padding-left: 25px;
+      padding-right: 25px;
+      background: rgba(255,255,255,.025);
+    }
+
+    .collection-no {
+      font-size: 9px;
+      letter-spacing: .2em;
+      color: var(--muted);
+      align-self: start;
+      padding-top: 14px;
+    }
+
+    .collection h3 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(36px,5.2vw,68px);
+      line-height: .9;
+      font-weight: 300;
+    }
+
+    .collection p {
+      max-width: 360px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.9;
+    }
+
+    .collection:hover /* CLOSING STATEMENT */
+
+    .manifesto {
+      position: relative;
+      min-height: 470px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 100px 8vw;
+      background: #171c20;
+      overflow: hidden;
+    }
+
+    .manifesto:before,
+    .manifesto:after {
+      content: "";
+      position: absolute;
+      width: 42vw;
+      height: 42vw;
+      border: 1px solid rgba(233,230,223,.07);
+      border-radius: 50%;
+    }
+
+    .manifesto:after {
+      width: 29vw;
+      height: 29vw;
+    }
+
+    .manifesto blockquote {
+      position: relative;
+      z-index: 1;
+      max-width: 850px;
+      margin: 0;
+      font-family: var(--serif);
+      font-weight: 300;
+      font-size: clamp(34px,5.8vw,72px);
+      line-height: 1.05;
+    }
+
+    .manifesto small {
+      display: block;
+      margin-top: 32px;
+      font-family: var(--sans);
+      font-size: 8px;
+      letter-spacing: .3em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* FOOTER */
+
+    .footer {
+      padding: 50px 5.5vw 35px;
+      display: flex;
+      justify-content: space-between;
+      gap: 25px;
+      align-items: end;
+      color: var(--muted);
+    }
+
+    .footer-brand {
+      font-family: var(--serif);
+      font-size: 26px;
+      letter-spacing: .18em;
+      color: var(--ink);
+    }
+
+    .footer-note {
+      font-size: 9px;
+      letter-spacing: .12em;
+      line-height: 1.9;
+      text-align: right;
+    }
+
+    /* Collection view: remove the video landing screen while a portal is open */
+    body.collection-open .hero {
+      display: none;
+    }
+
+        /* COLLECTION PAGES */
+
+    .page {
+      display: none;
+      min-height: 100vh;
+      padding: 150px 8vw 100px;
+    }
+
+    .page.active {
+      display: block;
+      animation: pageIn .7s var(--ease) both;
+    }
+
+    /* A quiet, cursor-following invitation to fold the open collection */
+    .page.active { position: relative; isolation: isolate; }
+    .page.active::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+      opacity: 0;
+      border: 1px solid rgba(190,214,205,.22);
+      background: linear-gradient(135deg, rgba(166,198,187,.025), transparent 38%, rgba(166,198,187,.018));
+      box-shadow: inset 0 0 70px rgba(130,174,166,.025);
+      transition: opacity .45s ease, border-color .45s ease;
+    }
+    .page.active.page-hover-hint::after {
+      opacity: 1;
+      border-color: rgba(190,214,205,.34);
+    }
+    .page-return-hint {
+      position: fixed;
+      z-index: 30;
+      right: 34px;
+      bottom: 28px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: rgba(221,229,219,.66);
+      font-size: 8px;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      opacity: 0;
+      transform: translateY(5px);
+      pointer-events: none;
+      transition: opacity .35s ease, transform .35s ease;
+    }
+    .page-return-hint::before {
+      content: "";
+      width: 20px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(195,220,207,.8));
+      box-shadow: 0 0 9px rgba(177,213,197,.5);
+    }
+    .page-return-hint.visible { opacity: 1; transform: translateY(0); }
+    @media (hover:none), (pointer:coarse) {
+      .page.active::after, .page-return-hint { display: none; }
+    }
+
+    .page.page-closing {
+      display: block;
+      pointer-events: none;
+      animation: pageOut .48s cubic-bezier(.22,.7,.18,1) both;
+    }
+
+    @keyframes pageOut {
+      to { opacity: 0; transform: translateY(14px) scale(.992); filter: blur(3px); }
+    }
+
+    @keyframes pageIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .page-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      gap: 30px;
+      border-bottom: 1px solid var(--faint);
+      padding-bottom: 35px;
+    }
+
+    .page h2 {
+      margin: 22px 0 12px;
+      font-family: var(--serif);
+      font-weight: 300;
+      font-size: clamp(62px,11vw,130px);
+      line-height: .82;
+      letter-spacing: -.03em;
+    }
+
+    .page-description {
+      max-width: 420px;
+      margin: 24px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 2;
+    }
+
+    .back-home {
+      margin-top: 9px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 9px;
+      letter-spacing: .2em;
+      cursor: pointer;
+    }
+
+    .back-home:hover { color: var(--ink); }
+
+    .empty-note {
+      min-height: 42vh;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .empty-note p {
+      max-width: 420px;
+      font-family: var(--serif);
+      font-size: 30px;
+      line-height: 1.2;
+    }
+
+    .empty-note span {
+      display: block;
+      margin-top: 15px;
+      font-family: var(--sans);
+      font-size: 8px;
+      letter-spacing: .25em;
+      text-transform: uppercase;
+    }
+
+    /* ANIMATIONS */
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 1s var(--ease), transform 1s var(--ease);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @keyframes arrive {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* MOBILE */
+
+    @media (max-width: 760px) {
+      .nav { padding: 22px 6vw; }
+
+      .menu-toggle { display: block; }
+
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 65px;
+        left: 0;
+        right: 0;
+        padding: 25px 6vw 30px;
+        background: rgba(16,19,22,.96);
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 22px;
+        border-bottom: 1px solid var(--faint);
+      }
+
+      .nav-links.open { display: flex; }
+      .nav-links a { font-size: 10px; }
+      .hero h1 { font-size: clamp(70px,19vw,130px); }
+      .hero-sub { font-size: 8px; letter-spacing: .2em; }
+      .hero-foot { bottom: 22px; font-size: 7px; }
+
+      .intro {
+        padding: 95px 7vw 85px;
+        grid-template-columns: 1fr;
+        gap: 28px;
+      }
+
+      .collections { padding: 0 6vw 85px; }
+
+      .collections-head {
+        align-items: start;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .collection {
+        grid-template-columns: 28px 1fr 22px;
+        gap: 12px;
+        min-height: 155px;
+        padding: 24px 2px;
+      }
+
+      .collection h3 { font-size: clamp(38px,10vw,58px); }
+
+      .collection p {
+        grid-column: 2 / 3;
+        grid-row: 2;
+        font-size: 11px;
+      }
+
+      .manifesto { min-height: 390px; }
+      .manifesto:before { width: 90vw; height: 90vw; }
+      .manifesto:after { width: 65vw; height: 65vw; }
+
+      .footer {
+        padding: 35px 6vw 28px;
+        align-items: start;
+        flex-direction: column;
+      }
+
+      .footer-note { text-align: left; }
+      .page { padding: 120px 7vw 80px; }
+      .page-top { flex-direction: column; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  
+    /* =================================
+       ELSEWHERE — HAIRLINE TYPOGRAPHY
+       Jost Thin / Ultra-Light
+    ================================= */
+
+    body,
+    .nav-links a,
+    .menu-toggle,
+    .enter,
+    .eyebrow,
+    .hero-sub,
+    .hero-foot,
+    .section-index,
+    .intro-copy,
+    .collections-head span,
+    .collection p,
+    .page-description,
+    .back-home,
+    .manifesto small,
+    .footer-note,
+    .empty-note span {
+      font-family: "Jost", Arial, sans-serif;
+      font-weight: 200;
+    }
+
+    .brand,
+    .footer-brand {
+      font-family: "Jost", Arial, sans-serif;
+      font-weight: 200;
+      letter-spacing: 0.30em;
+      color: rgba(235, 239, 240, 0.76);
+    }
+
+    .brand { font-size: 12px; }
+
+    .hero h1 {
+      font-family: "Jost", Arial, sans-serif;
+      font-weight: 100;
+      font-size: clamp(82px, 15vw, 190px);
+      letter-spacing: 0.015em;
+      line-height: 0.92;
+      color: rgba(242, 243, 241, 0.82);
+      text-shadow: 0 0 34px rgba(220, 230, 232, 0.08);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .nav-links a,
+    .menu-toggle {
+      font-size: 9px;
+      letter-spacing: 0.25em;
+      color: rgba(231, 237, 238, 0.62);
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: rgba(255, 255, 255, 0.96);
+    }
+
+    .eyebrow,
+    .hero-sub,
+    .hero-foot {
+      color: rgba(231, 237, 238, 0.56);
+      letter-spacing: 0.28em;
+    }
+
+    .enter {
+      font-size: 9px;
+      letter-spacing: 0.34em;
+      color: rgba(242, 244, 242, 0.82);
+      border-bottom-color: rgba(224, 232, 235, 0.42);
+    }
+
+    .enter:hover {
+      color: #fff;
+      border-bottom-color: rgba(255,255,255,.9);
+    }
+
+    .intro h2,
+    .collections-head h2,
+    .collection h3,
+    .manifesto blockquote,
+    .page h2,
+    .empty-note p {
+      font-family: "Jost", Arial, sans-serif;
+      font-weight: 200;
+      color: rgba(235, 237, 234, 0.90);
+    }
+
+    .collection h3 {
+      letter-spacing: 0.005em;
+      transition: color 0.4s ease;
+    }
+
+    .collection:hover h3 {
+      color: rgba(255, 255, 255, 0.99);
+    }
+
+    .intro-copy,
+    .collection p,
+    .page-description {
+      color: rgba(205, 210, 210, 0.66);
+    }
+
+    .hero-shade {
+      background:
+        linear-gradient(
+          180deg,
+          rgba(7, 10, 12, 0.28) 0%,
+          rgba(7, 10, 12, 0.06) 42%,
+          rgba(7, 10, 12, 0.46) 100%
+        ),
+        linear-gradient(
+          90deg,
+          rgba(7, 10, 12, 0.13),
+          transparent 65%,
+          rgba(7, 10, 12, 0.10)
+        );
+    }
+
+    @media (max-width: 760px) {
+      .brand { font-size: 11px; }
+      .hero h1 {
+        font-size: clamp(68px, 17vw, 132px);
+        letter-spacing: 0.005em;
+      }
+    }
+
+
+    /* Readability refinement: retain hairline type, improve contrast */
+    .hero-shade {
+      background:
+        linear-gradient(
+          180deg,
+          rgba(5, 9, 13, 0.34) 0%,
+          rgba(5, 9, 13, 0.18) 38%,
+          rgba(5, 9, 13, 0.20) 62%,
+          rgba(5, 9, 13, 0.48) 100%
+        ),
+        linear-gradient(
+          90deg,
+          rgba(5, 9, 13, 0.16),
+          rgba(5, 9, 13, 0.04) 50%,
+          rgba(5, 9, 13, 0.16)
+        );
+    }
+
+    .hero h1 {
+      color: rgba(250, 251, 250, 0.94);
+      text-shadow:
+        0 1px 18px rgba(5, 9, 13, 0.22),
+        0 0 42px rgba(220, 230, 232, 0.12);
+    }
+
+    .eyebrow,
+    .hero-sub {
+      color: rgba(250, 251, 250, 0.82);
+      text-shadow: 0 1px 10px rgba(5, 9, 13, 0.58);
+    }
+
+    .hero-foot,
+    .nav-links a,
+    .brand {
+      color: rgba(250, 251, 250, 0.78);
+      text-shadow: 0 1px 8px rgba(5, 9, 13, 0.55);
+    }
+
+    .enter {
+      color: rgba(255, 255, 255, 0.96);
+      border-bottom-color: rgba(255, 255, 255, 0.72);
+      text-shadow: 0 1px 8px rgba(5, 9, 13, 0.55);
+    }
+
+
+    /* ==========================================
+       ELSEWHERE — INVESTOR PRESENTATION IDENTITY
+       Editorial serif + precise modern grotesk
+    ========================================== */
+
+    :root {
+      --serif: "Instrument Serif", Georgia, serif;
+      --sans: "Inter", Arial, sans-serif;
+    }
+
+    body {
+      font-family: "Inter", Arial, sans-serif;
+      font-weight: 300;
+      letter-spacing: 0;
+    }
+
+    /* Brand: restrained, ownable, clearly separate from the hero title */
+    .brand,
+    .footer-brand {
+      font-family: "Jost", Arial, sans-serif;
+      font-weight: 300;
+      letter-spacing: 0.30em;
+      color: rgba(250, 250, 247, 0.90);
+    }
+
+    .brand {
+      font-size: 11px;
+    }
+
+    /* Hero: keep the signature hairline character, improve optical strength */
+    .hero h1 {
+      font-family: "Jost", Arial, sans-serif;
+      font-weight: 200;
+      font-size: clamp(88px, 15.8vw, 204px);
+      line-height: 0.88;
+      letter-spacing: -0.018em;
+      color: rgba(255, 255, 253, 0.97);
+      text-shadow: 0 2px 28px rgba(5, 9, 13, 0.24);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Navigation: clean and legible, never competing with the title */
+    .nav-links a,
+    .menu-toggle {
+      font-family: "Inter", Arial, sans-serif;
+      font-weight: 400;
+      font-size: 9px;
+      letter-spacing: 0.17em;
+      color: rgba(250, 250, 247, 0.82);
+      transition: color .3s ease, opacity .3s ease;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: #fff;
+    }
+
+    /* Supporting hero copy: crisp enough over moving imagery */
+    .eyebrow {
+      font-family: "Inter", Arial, sans-serif;
+      font-weight: 400;
+      font-size: 9px;
+      letter-spacing: 0.24em;
+      color: rgba(255, 255, 252, 0.88);
+      text-shadow: 0 1px 12px rgba(5, 9, 13, 0.5);
+    }
+
+    .hero-sub {
+      font-family: "Inter", Arial, sans-serif;
+      font-weight: 300;
+      font-size: 10px;
+      line-height: 2.05;
+      letter-spacing: 0.20em;
+      color: rgba(255, 255, 252, 0.90);
+      text-shadow: 0 1px 12px rgba(5, 9, 13, 0.52);
+    }
+
+    .enter {
+      font-family: "Inter", Arial, sans-serif;
+      font-weight: 400;
+      font-size: 9px;
+      letter-spacing: 0.25em;
+      color: rgba(255, 255, 252, 0.98);
+      border-bottom-color: rgba(255, 255, 255, 0.78);
+    }
+
+    .hero-foot {
+      font-family: "Inter", Arial, sans-serif;
+      font-weight: 400;
+      font-size: 8px;
+      letter-spacing: 0.16em;
+      color: rgba(250, 250, 247, 0.82);
+      text-shadow: 0 1px 10px rgba(5, 9, 13, 0.48);
+    }
+
+    /* Editorial section headings: a deliberate contrast to the geometric hero */
+    .intro h2,
+    .collections-head h2,
+    .collection h3,
+    .manifesto blockquote,
+    .page h2,
+    .empty-note p {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400;
+      letter-spacing: -0.025em;
+      color: rgba(244, 242, 235, 0.96);
+    }
+
+    .intro h2 {
+      line-height: 0.98;
+    }
+
+    .collection h3 {
+      line-height: 0.94;
+      transition: color .4s ease;
+    }
+
+    .collection:hover h3 {
+      color: #fff;
+    }
+
+    /* Body copy and metadata: readable, calm, consistent */
+    .section-index,
+    .collections-head span,
+    .collection-no,
+    .manifesto small,
+    .footer-note,
+    .back-home,
+    .empty-note span {
+      font-family: "Inter", Arial, sans-serif;
+      font-weight: 400;
+      letter-spacing: 0.16em;
+    }
+
+    .intro-copy,
+    .collection p,
+    .page-description {
+      font-family: "Inter", Arial, sans-serif;
+      font-weight: 300;
+      color: rgba(210, 214, 213, 0.82);
+      line-height: 1.95;
+    }
+
+    /* A controlled cinematic veil protects legibility without flattening the film */
+    .hero-shade {
+      background:
+        linear-gradient(
+          180deg,
+          rgba(5, 9, 13, 0.40) 0%,
+          rgba(5, 9, 13, 0.16) 35%,
+          rgba(5, 9, 13, 0.14) 62%,
+          rgba(5, 9, 13, 0.48) 100%
+        ),
+        linear-gradient(
+          90deg,
+          rgba(5, 9, 13, 0.13),
+          transparent 54%,
+          rgba(5, 9, 13, 0.12)
+        );
+    }
+
+    .nav.scrolled {
+      background: rgba(13, 18, 22, 0.82);
+      backdrop-filter: blur(18px);
+    }
+
+    @media (max-width: 760px) {
+      .brand { font-size: 10px; }
+
+      .hero h1 {
+        font-size: clamp(72px, 18vw, 138px);
+        letter-spacing: -0.012em;
+      }
+
+      .hero-sub {
+        font-size: 8px;
+        letter-spacing: 0.14em;
+      }
+
+      .nav-links a {
+        font-size: 10px;
+      }
+    }
+
+
+/* ELSEWHERE — THE UNMAPPED EDITION */
+:root{--bg:#090d11;--bg-soft:#111920;--ink:#f0eee8;--muted:#aab0ae;--faint:rgba(222,230,225,.15);--serif:"Instrument Serif",Georgia,serif;--sans:"Inter",Arial,sans-serif}
+body,main{background:#090d11}
+.grain{opacity:.075;mix-blend-mode:screen}
+.nav{padding:30px 5.5vw}.brand{font:300 12px "Jost",sans-serif;letter-spacing:.34em}
+.nav-links a{font-size:8px;letter-spacing:.22em}
+.nav.scrolled{background:rgba(7,11,15,.72);backdrop-filter:blur(22px)}
+.hero{min-height:100svh;background:#10171c}
+.hero-video{transform:scale(1.025);animation:filmDrift 28s ease-in-out infinite alternate}
+@keyframes filmDrift{from{transform:scale(1.025)}to{transform:scale(1.10) translate3d(-.7%,.4%,0)}}
+.hero-shade{background:linear-gradient(180deg,rgba(4,8,12,.34),rgba(4,8,12,.04) 38%,rgba(4,8,12,.55)),radial-gradient(ellipse at 50% 45%,transparent 5%,rgba(3,7,10,.18) 100%)}
+.hero-content{width:min(1100px,90vw);padding:130px 0 105px}
+.hero h1{font:200 clamp(88px,16.4vw,220px)/.78 "Jost",sans-serif;letter-spacing:-.055em;color:rgba(248,248,242,.94);text-shadow:0 4px 50px rgba(0,0,0,.28)}
+.eyebrow{font-size:8px;letter-spacing:.42em;color:rgba(245,244,236,.8)}
+.hero-sub{font-size:9px;line-height:2.2;letter-spacing:.25em;color:rgba(245,244,236,.84)}
+.enter{margin-top:48px;font-size:8px;letter-spacing:.34em}
+.hero-orbit{position:absolute;z-index:2;width:min(62vw,760px);aspect-ratio:1;border:1px solid rgba(240,240,230,.12);border-radius:50%;pointer-events:none;animation:orbitBreathe 12s ease-in-out infinite alternate}
+.hero-orbit:before,.hero-orbit:after{content:"";position:absolute;inset:8%;border:1px solid rgba(240,240,230,.09);border-radius:50%;transform:rotate(-28deg) scaleY(.36)}
+.hero-orbit:after{inset:-9%;transform:rotate(61deg) scaleY(.24);border-color:rgba(240,240,230,.07)}
+.hero-orbit i{position:absolute;width:3px;height:3px;border-radius:50%;background:#e8e3d5;box-shadow:0 0 14px 3px rgba(232,227,213,.45)}
+.hero-orbit i:nth-child(1){top:12%;left:23%}.hero-orbit i:nth-child(2){right:8%;top:54%}.hero-orbit i:nth-child(3){bottom:11%;left:58%}
+@keyframes orbitBreathe{from{transform:scale(.97) rotate(-7deg);opacity:.55}to{transform:scale(1.025) rotate(5deg);opacity:1}}
+.hero-coordinate,.hero-side-note{position:absolute;z-index:3;font:8px/1.9 "Inter",sans-serif;letter-spacing:.18em;color:rgba(244,242,232,.68)}
+.hero-coordinate{left:5.5vw;top:48%}.hero-side-note{right:5.5vw;top:48%;writing-mode:vertical-rl;letter-spacing:.28em}
+.hero-foot{font-size:7px;letter-spacing:.2em}
+.intro{padding:190px 11vw 170px;grid-template-columns:.72fr 1.28fr;gap:9vw;position:relative}
+.intro:after{content:"ELSEWHERE / 2026";position:absolute;right:5.5vw;bottom:62px;font:8px "Inter";letter-spacing:.25em;color:rgba(230,230,220,.28)}
+.section-index{font-size:8px;letter-spacing:.3em}
+.intro h2{font-size:clamp(56px,7.4vw,108px);letter-spacing:-.045em;line-height:.88}
+.intro-copy{max-width:420px;padding-top:25px;font-size:12px;line-height:2.15;color:rgba(211,216,211,.72)}
+.collections{padding:0 5.5vw 160px}
+.collections-head{padding-bottom:35px;margin-bottom:15px;border-color:rgba(220,230,225,.2)}
+.collections-head h2{font-size:clamp(44px,6vw,82px);letter-spacing:-.04em}
+.collections-head span{font-size:8px;letter-spacing:.22em}
+.collection{position:relative;isolation:isolate;overflow:hidden;grid-template-columns:70px minmax(180px,.9fr) 1.1fr 35px;min-height:220px;padding:35px 24px;border-color:rgba(220,230,225,.14)}
+.collection:before{content:"";position:absolute;z-index:-1;inset:0;opacity:0;background:radial-gradient(ellipse at 78% 50%,var(--portal-glow),transparent 48%),linear-gradient(90deg,rgba(255,255,255,.025),transparent 70%);transition:opacity .8s}
+.collection:after{content:"";position:absolute;z-index:-1;right:13%;top:50%;width:clamp(90px,13vw,180px);aspect-ratio:1;border:1px solid var(--portal-line);border-radius:50%;box-shadow:0 0 0 18px rgba(255,255,255,.012),0 0 0 42px rgba(255,255,255,.009),inset 0 0 55px var(--portal-glow);transform:translateY(-50%) scale(.72) rotate(-18deg);opacity:.22;transition:transform 1s,opacity .8s}
+.collection:nth-of-type(2){--portal-glow:rgba(118,159,168,.19);--portal-line:rgba(173,213,218,.4)}
+.collection:nth-of-type(3){--portal-glow:rgba(167,132,108,.18);--portal-line:rgba(221,185,153,.4)}
+.collection:nth-of-type(4){--portal-glow:rgba(148,151,119,.17);--portal-line:rgba(203,207,164,.4)}
+.collection:nth-of-type(5){--portal-glow:rgba(117,143,178,.2);--portal-line:rgba(177,199,226,.42)}
+.collection:nth-of-type(6){--portal-glow:rgba(166,132,167,.18);--portal-line:rgba(215,179,218,.4)}
+.collection:hover{padding-left:35px;padding-right:35px;background:rgba(255,255,255,.018)}
+.collection:hover:before{opacity:1}.collection:hover:after{opacity:.85;transform:translateY(-50%) scale(1) rotate(0)}
+.collection-no{font-size:8px;letter-spacing:.24em;color:rgba(229,229,219,.52)}
+.collection h3{font-size:clamp(48px,6.5vw,88px);letter-spacing:-.045em}
+.collection p{max-width:310px;font-size:11px;line-height:2;color:rgba(214,219,214,.66)}
+.interlude{position:relative;min-height:430px;padding:90px 11vw;display:flex;flex-direction:column;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 75% 50%,rgba(112,139,145,.14),transparent 36%),#10171c}
+.interlude:before,.interlude:after{content:"";position:absolute;width:48vw;aspect-ratio:1;border:1px solid rgba(225,230,220,.09);border-radius:50%;right:8%;top:50%;transform:translateY(-50%) rotateX(65deg) rotate(-22deg)}
+.interlude:after{width:36vw;right:14%;border-color:rgba(225,230,220,.07);transform:translateY(-50%) rotateX(65deg) rotate(28deg)}
+.interlude-index{font:8px "Inter";letter-spacing:.25em;color:rgba(222,225,215,.55)}
+.interlude p{position:relative;z-index:1;margin:45px 0 0;font:clamp(48px,7vw,94px)/.9 "Instrument Serif",serif;letter-spacing:-.04em;color:#e8e7df}
+.interlude em{color:#9caeae}.interlude-mark{position:absolute;right:20%;top:42%;font-size:42px;color:rgba(228,224,210,.35);animation:slowSpin 40s linear infinite}
+@keyframes slowSpin{to{transform:rotate(360deg)}}
+.manifesto{background:radial-gradient(ellipse at 50% 50%,#1a2529,#0b1014 70%);min-height:520px}
+.manifesto:before,.manifesto:after{border-color:rgba(200,220,215,.11);transform:rotateX(65deg)}
+.manifesto blockquote{font-size:clamp(42px,6.3vw,82px);color:#e9e7de}
+.footer{background:#090d11;border-top:1px solid rgba(255,255,255,.08)}
+.page{background:#0b1116}.page h2{font-size:clamp(72px,12vw,150px)}
+.empty-note{border:1px solid rgba(255,255,255,.07);margin-top:55px;min-height:45vh;background:radial-gradient(ellipse at 50% 50%,rgba(117,145,150,.09),transparent 60%)}
+.pointer-field{position:fixed;z-index:4;pointer-events:none;left:var(--px,-200px);top:var(--py,-200px);width:260px;height:260px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(169,197,196,.075),transparent 68%);opacity:0;transition:opacity .5s}
+.pointer-field.active{opacity:1}
+
+/* ELSEWHERE — translucent cloaked flyer, aligned to pointer velocity */
+@media (hover:hover) and (pointer:fine) {
+  body.has-elsewhere-cursor, body.has-elsewhere-cursor * { cursor:none !important; }
+  .elsewhere-trail { position:fixed; inset:0; width:100%; height:100%; z-index:9998; pointer-events:none; opacity:.48; }
+  .elsewhere-cursor { position:fixed; left:0; top:0; z-index:9999; width:43px; height:38px; pointer-events:none; opacity:0; transform:translate3d(-50%,-50%,0) rotate(var(--flight-angle,0deg)); transform-origin:50% 50%; transition:opacity .35s ease, transform .2s ease-out; will-change:left,top,transform; }
+  .elsewhere-cursor.is-visible{opacity:1}
+  .cursor-hero { display:block; width:100%; height:100%; overflow:visible; filter:drop-shadow(0 1px 3px rgba(255,249,235,.16)); }
+  .cursor-hero .hero-figure { transform-box:fill-box; transform-origin:center; animation:flight-lean 1.9s ease-in-out infinite; }
+  .cursor-hero .hero-head { transform-box:fill-box; transform-origin:center; animation:flight-lean 1.9s ease-in-out infinite; }
+  .cursor-hero .hero-arm-dot { transform-box:fill-box; transform-origin:center; animation:arm-drift 2.2s ease-in-out infinite; }
+  .cursor-hero .hero-arm-back { animation-delay:-1.1s; }
+  .cursor-hero .hero-leg { transform-box:fill-box; transform-origin:center; animation:flight-lean 1.9s ease-in-out infinite; }
+  .elsewhere-cursor.is-hover { filter:brightness(1.1); }
+  .elsewhere-cursor.is-down { transform:translate3d(-50%,-50%,0) rotate(var(--flight-angle,0deg)) scale(.92); }
+}
+@keyframes flight-lean { 0%,100%{transform:rotate(0deg)} 50%{transform:rotate(-1.2deg)} }
+@keyframes arm-drift { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(0,-.55px) scale(1.06)} }
+/* A soft celestial bloom: no hard-edged click circle */
+.click-flare { position:fixed; z-index:10000; left:0; top:0; width:1px; height:1px; pointer-events:none; }
+.click-flare:before { content:""; position:absolute; left:0; top:0; width:54px; height:54px; border-radius:50%; transform:translate(-50%,-50%) scale(.28); background:radial-gradient(circle,rgba(255,255,248,.34) 0,rgba(255,251,235,.16) 19%,rgba(236,231,215,.075) 42%,transparent 72%); filter:blur(5px); animation:flare-bloom 1.25s cubic-bezier(.16,.72,.2,1) forwards; }
+.click-flare:after { content:""; position:absolute; left:0; top:0; width:28px; height:28px; border-radius:50%; border:1px solid rgba(255,250,235,.32); transform:translate(-50%,-50%) scale(.3,.52) rotate(-24deg); filter:blur(1.4px); box-shadow:0 0 20px rgba(255,250,235,.12),inset 0 0 12px rgba(255,250,235,.08); animation:flare-veil 1.35s cubic-bezier(.16,.7,.2,1) forwards; }
+.click-flare .flare-orbit { position:absolute; left:0; top:0; width:42px; height:17px; border:1px solid rgba(246,241,226,.28); border-left-color:rgba(246,241,226,.08); border-right-color:rgba(246,241,226,.12); border-radius:50%; transform:translate(-50%,-50%) rotate(-32deg) scale(.28,.55); filter:blur(1.8px); box-shadow:0 0 13px rgba(255,249,230,.12); animation:flare-orbit 1.25s cubic-bezier(.15,.68,.2,1) forwards; }
+.click-flare .flare-spark { position:absolute; left:0; top:0; width:2px; height:2px; border-radius:50%; background:rgba(255,252,240,.78); box-shadow:0 0 7px 2px rgba(255,250,235,.3); animation:flare-spark 1s cubic-bezier(.16,.65,.25,1) forwards; }
+.click-flare .flare-spark:nth-child(2){--sx:-19px;--sy:-11px;animation-delay:.025s}
+.click-flare .flare-spark:nth-child(3){--sx:17px;--sy:-16px;animation-delay:.08s}
+.click-flare .flare-spark:nth-child(4){--sx:22px;--sy:8px;animation-delay:.045s}
+.click-flare .flare-spark:nth-child(5){--sx:-13px;--sy:19px;animation-delay:.1s}
+.click-flare .flare-spark:nth-child(6){--sx:4px;--sy:-24px;animation-delay:.06s}
+@keyframes flare-bloom { 0%{opacity:0;transform:translate(-50%,-50%) scale(.22)} 20%{opacity:1} 100%{opacity:0;transform:translate(-50%,-50%) scale(1.65)} }
+@keyframes flare-veil { 0%{opacity:0;transform:translate(-50%,-50%) scale(.22,.38) rotate(-24deg)} 22%{opacity:.8} 100%{opacity:0;transform:translate(-50%,-50%) scale(3.8,2.8) rotate(8deg)} }
+@keyframes flare-orbit { 0%{opacity:0;transform:translate(-50%,-50%) rotate(-32deg) scale(.2,.35)} 20%{opacity:.72} 100%{opacity:0;transform:translate(-50%,-50%) rotate(24deg) scale(2.8,2.2)} }
+@keyframes flare-spark { 0%{opacity:0;transform:translate(-50%,-50%) scale(.2)} 18%{opacity:.85} 100%{opacity:0;transform:translate(calc(-50% + var(--sx)),calc(-50% + var(--sy))) scale(.15)} }
+@media(prefers-reduced-motion:reduce){.click-flare{display:none}}
+@media(prefers-reduced-motion:reduce){.elsewhere-trail{display:none}}
+
+@media(max-width:760px){
+ .hero-orbit{width:94vw}.hero-coordinate{top:auto;bottom:105px;left:6vw;font-size:7px}.hero-side-note{display:none}
+ .hero h1{font-size:clamp(72px,18vw,138px)}
+ .intro{padding:120px 7vw 110px;grid-template-columns:1fr;gap:38px}
+ .intro h2{font-size:clamp(54px,13vw,82px)}
+ .collections{padding:0 6vw 100px}
+ .collections-head{align-items:start;gap:15px;flex-direction:column}
+ .collection{grid-template-columns:30px 1fr 25px;gap:12px;min-height:170px;padding:25px 5px}
+ .collection h3{grid-column:2;font-size:clamp(44px,11vw,68px)}
+ .collection p{grid-column:2;grid-row:3;font-size:10px}
+ .collection:after{right:10%;width:110px;opacity:.12}
+ .interlude{min-height:350px;padding:70px 7vw}
+ .interlude:before{width:75vw;right:-5%}.interlude:after{width:58vw;right:2%}
+ .interlude p{font-size:clamp(48px,12vw,72px)}
+ .hero-foot{left:6vw;right:6vw;bottom:22px;font-size:6px}
+ .hero-foot span:first-child{display:none}
+}
+@media(prefers-reduced-motion:reduce){.hero-video,.hero-orbit,.interlude-mark{animation:none!important}html{scroll-behavior:auto}}
+
+
+    /* THE FIVE WORLDS — editorial field notes */
+    .collection-world{position:relative;min-height:clamp(340px,48vw,610px);margin:42px 0 0;overflow:hidden;background:#11191d;border:1px solid rgba(230,232,222,.09)}
+    /* A gallery-grade awakening: edge light, one passing glint, restrained depth */
+    .collection-world {
+      border-color: rgba(230,232,222,.10);
+      transition: border-color .8s cubic-bezier(.2,.7,.2,1), box-shadow .8s ease, transform .8s cubic-bezier(.2,.7,.2,1);
+      transform: translateZ(0);
+    }
+    .collection-world::before {
+      content: "";
+      position: absolute;
+      z-index: 3;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      background:
+        linear-gradient(rgba(211,226,215,.62),rgba(211,226,215,.62)) left 0 top 0 / 42px 1px no-repeat,
+        linear-gradient(rgba(211,226,215,.62),rgba(211,226,215,.62)) left 0 top 0 / 1px 42px no-repeat,
+        linear-gradient(rgba(211,226,215,.42),rgba(211,226,215,.42)) right 0 bottom 0 / 42px 1px no-repeat,
+        linear-gradient(rgba(211,226,215,.42),rgba(211,226,215,.42)) right 0 bottom 0 / 1px 42px no-repeat,
+        linear-gradient(112deg, transparent 34%, rgba(210,231,219,.13) 49%, transparent 63%);
+      background-size: 42px 1px, 1px 42px, 42px 1px, 1px 42px, 240% 100%;
+      background-position: left top, left top, right bottom, right bottom, 180% 0;
+      transition: opacity .55s ease;
+    }
+    .collection-world::after {
+      transition: opacity .8s ease;
+    }
+    .collection-world.is-awake {
+      border-color: rgba(194,218,205,.42);
+      box-shadow: 0 0 0 1px rgba(194,218,205,.055), 0 22px 70px rgba(7,13,16,.28), inset 0 0 0 1px rgba(218,232,220,.035);
+      transform: translateY(-2px);
+    }
+    .collection-world.is-awake::before {
+      opacity: 1;
+      animation: frameGlimmer 1.35s cubic-bezier(.2,.7,.2,1) both;
+    }
+    .collection-world.is-awake .world-art {
+      filter: brightness(1.055) saturate(1.035);
+      transform: scale(1.012);
+      transition: filter 1.1s ease, transform 1.4s cubic-bezier(.2,.7,.2,1);
+    }
+    .collection-world .world-art {
+      transform: scale(1);
+      transition: filter 1.1s ease, transform 1.4s cubic-bezier(.2,.7,.2,1);
+    }
+    .collection-world.is-awake .world-caption {
+      color: rgba(239,241,230,.9);
+      transition: color .7s ease;
+    }
+    @keyframes frameGlimmer {
+      0% { background-position:left top,left top,right bottom,right bottom,180% 0; }
+      100% { background-position:left top,left top,right bottom,right bottom,-80% 0; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      .collection-world, .collection-world .world-art { transition:none!important; }
+      .collection-world.is-awake::before { animation:none!important; }
+    }
+
+    .collection-world:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,12,15,.22),transparent 55%,rgba(7,12,15,.18)),linear-gradient(0deg,rgba(7,12,15,.48),transparent 38%);pointer-events:none}
+    .world-art{position:absolute;inset:0;overflow:hidden}
+    .world-caption{position:absolute;z-index:2;left:28px;right:28px;bottom:22px;display:flex;justify-content:space-between;gap:20px;font:8px "Inter",sans-serif;letter-spacing:.2em;color:rgba(237,238,229,.66)}
+    .art-worlds{background:radial-gradient(ellipse at 50% 42%,rgba(185,173,147,.2),transparent 20%),linear-gradient(160deg,#29363a 0%,#172329 46%,#10171c 100%)}
+    .world-sun{position:absolute;width:clamp(100px,17vw,220px);aspect-ratio:1;border-radius:50%;left:52%;top:17%;transform:translateX(-50%);background:radial-gradient(circle at 38% 34%,#e4d8b8,#a9a58f 48%,rgba(173,166,143,.05) 72%);box-shadow:0 0 100px rgba(215,201,163,.17)}
+    .world-ridge{position:absolute;left:-5%;right:-5%;bottom:-22%;height:68%;border-radius:50% 50% 0 0/24% 24% 0 0;transform:rotate(-7deg);background:linear-gradient(145deg,#64716b,#27383b 65%)}
+    .ridge-b{bottom:-35%;left:24%;height:65%;transform:rotate(9deg);background:linear-gradient(150deg,#43565a,#131e24 70%)}
+    .world-orbit{position:absolute;width:65%;height:50%;left:18%;top:22%;border:1px solid rgba(233,226,202,.22);border-radius:50%;transform:rotate(-22deg) scaleY(.45)}
+    .art-experiments{background:radial-gradient(ellipse at 50% 50%,#34434a,#151d24 55%,#0e1419)}
+    .experiment-core{position:absolute;width:clamp(90px,14vw,180px);aspect-ratio:1;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 30%,#e5dfc9,#8caaa6 22%,#354e55 53%,transparent 70%);filter:drop-shadow(0 0 55px rgba(134,180,177,.3))}
+    .experiment-ring{position:absolute;width:55%;height:55%;left:23%;top:22%;border:1px solid rgba(194,220,213,.55);border-radius:50%;transform:rotate(-28deg) scaleY(.42);box-shadow:0 0 0 28px rgba(190,216,207,.025),0 0 0 70px rgba(190,216,207,.018)}
+    .experiment-fragment{position:absolute;width:18%;height:1px;background:#c4d4cb;left:58%;top:36%;transform:rotate(38deg);box-shadow:0 0 25px 3px rgba(190,220,210,.3)}
+    .experiment-dot{position:absolute;width:5px;height:5px;left:31%;top:65%;background:#e7ddc5;border-radius:50%;box-shadow:0 0 20px 5px rgba(231,221,197,.5)}
+    .art-objects{background:radial-gradient(ellipse at 50% 60%,#5b5144,#252a29 42%,#11181c 78%)}
+    .object-shadow{position:absolute;width:42%;height:12%;left:30%;bottom:22%;border-radius:50%;background:rgba(0,0,0,.5);filter:blur(18px)}
+    .object-form{position:absolute;width:clamp(110px,18vw,220px);height:clamp(150px,23vw,280px);left:50%;top:46%;transform:translate(-50%,-50%) rotate(-12deg);border-radius:48% 48% 38% 38%/25% 25% 18% 18%;background:linear-gradient(110deg,#d0c2a5 0%,#8b897d 22%,#353f40 54%,#b1a78f 78%,#4a514c 100%);box-shadow:inset 14px 0 22px rgba(255,255,255,.12),inset -22px 0 35px rgba(0,0,0,.35),0 35px 70px rgba(0,0,0,.35)}
+    .object-highlight{position:absolute;width:8%;height:32%;left:53%;top:25%;border-radius:50%;background:rgba(255,255,255,.25);filter:blur(12px);transform:rotate(-12deg)}
+    .art-elsewhere{background:linear-gradient(180deg,#25383e 0%,#17282e 52%,#10191e 100%)}
+    .travel-disc{position:absolute;width:clamp(130px,22vw,270px);aspect-ratio:1;border-radius:50%;left:50%;top:36%;transform:translate(-50%,-50%);background:radial-gradient(circle at 38% 34%,#d7cdb2,#8f9d94 42%,#40545a 72%);box-shadow:0 0 90px rgba(190,194,165,.16)}
+    .travel-path{position:absolute;width:76%;height:65%;left:12%;top:22%;border:1px solid rgba(220,224,208,.48);border-radius:50%;transform:rotate(-28deg) scaleY(.34)}
+    .travel-pin{position:absolute;width:9px;height:9px;left:66%;top:31%;border:1px solid #eee5cf;border-radius:50%;box-shadow:0 0 0 8px rgba(238,229,207,.08),0 0 25px rgba(238,229,207,.6)}
+    .travel-horizon{position:absolute;left:0;right:0;bottom:0;height:28%;background:linear-gradient(180deg,transparent,rgba(9,18,22,.8))}
+    .art-thoughts{background:radial-gradient(ellipse at 48% 48%,#3c4148,#1a2027 54%,#10161b)}
+    .thought-line{position:absolute;height:1px;background:linear-gradient(90deg,transparent,rgba(199,208,204,.65),transparent);transform-origin:left center}
+    .line-one{width:65%;left:18%;top:40%;transform:rotate(19deg)}.line-two{width:58%;left:23%;top:67%;transform:rotate(-28deg)}
+    .thought-node{position:absolute;width:clamp(35px,5vw,65px);aspect-ratio:1;border:1px solid rgba(215,220,210,.7);border-radius:50%;background:radial-gradient(circle,rgba(199,214,208,.22),transparent 70%);box-shadow:0 0 40px rgba(185,206,199,.1)}
+    .node-one{left:21%;top:28%}.node-two{left:61%;top:48%;width:clamp(55px,8vw,100px)}.node-three{left:38%;top:62%;width:24px}
+    .specimen-list{margin:10px 0 90px;border-top:1px solid rgba(225,230,220,.16)}
+    .specimen{display:grid;grid-template-columns:1fr 2.1fr 1fr;gap:25px;align-items:start;padding:34px 12px;border-bottom:1px solid rgba(225,230,220,.13)}
+    .specimen-no,.specimen-tag{font:8px "Inter",sans-serif;letter-spacing:.19em;color:rgba(220,225,216,.48);padding-top:10px}
+    .specimen-tag{text-align:right}
+    .specimen h3{margin:0;font:clamp(25px,3.3vw,43px)/1.06 "Instrument Serif",serif;font-weight:400;color:#e7e5dc}
+    .specimen h3 em{font-weight:400;color:#9eafad}
+    .specimen p{max-width:470px;margin:14px 0 0;font:12px/1.9 "Inter",sans-serif;color:rgba(207,214,209,.62)}
+    .specimen-feature{padding-top:48px;padding-bottom:48px}
+    .specimen-feature h3{font-size:clamp(38px,5.8vw,76px);letter-spacing:-.025em}
+    @media(max-width:760px){.collection-world{min-height:390px;margin-top:28px}.world-caption{left:15px;right:15px;bottom:15px;font-size:6px;letter-spacing:.12em}.specimen{grid-template-columns:1fr;gap:12px;padding:25px 3px}.specimen-no,.specimen-tag{padding:0;text-align:left}.specimen h3{font-size:34px}.specimen-feature h3{font-size:48px}.specimen-list{margin-bottom:65px}}
+
+
+    /* THE LITTLE ORBIT — original signature mark */
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+    }
+    .brand-symbol {
+      display: block;
+      width: 23px;
+      height: 15px;
+      flex: 0 0 23px;
+      overflow: visible;
+      fill: none;
+      stroke: rgba(235,239,240,.86);
+      stroke-width: .85;
+    }
+    .brand-symbol circle:first-of-type {
+      fill: rgba(245,242,232,.96);
+      stroke: none;
+    }
+    .brand-symbol circle:last-of-type {
+      fill: rgba(205,219,215,.9);
+      stroke: none;
+    }
+    @media (max-width: 760px) {
+      .brand { gap: 8px; }
+      .brand-symbol { width: 20px; height: 13px; flex-basis: 20px; }
+    }
+
+
+/* Quiet opening: let the landscape carry the first impression */
+.hero-content{gap:0}
+.hero h1{font-size:clamp(104px,15vw,230px);letter-spacing:-.075em;line-height:.82;font-weight:200}
+.enter{margin-top:42px;gap:0;min-width:74px;justify-content:center;opacity:.72}
+.enter:hover{opacity:1}
+.hero-foot-minimal{justify-content:center;bottom:34px}
+.hero-foot-minimal .scroll-mark{display:flex;align-items:center;justify-content:center;width:34px;height:34px}
+.hero-foot-minimal .scroll-mark:before{content:"";display:block;width:1px;height:24px;background:linear-gradient(to bottom,rgba(244,241,232,.75),rgba(244,241,232,0));animation:scroll-whisper 2.2s ease-in-out infinite}
+.hero-foot-minimal .scroll-mark i{display:none}
+@keyframes scroll-whisper{0%,100%{transform:scaleY(.72);opacity:.45}50%{transform:scaleY(1);opacity:.9}}
+@media(max-width:760px){.hero h1{font-size:clamp(76px,18vw,138px)}.enter{margin-top:34px}}
+
+/* Refined editorial scale — keep the landscape monumental, the wordmark quiet */
+.hero-content{gap:0;transform:translateY(-1.5vh)}
+.hero .eyebrow{display:block;margin:0 0 22px;font-family:"Inter",sans-serif;font-size:7px;line-height:1.5;letter-spacing:.42em;font-weight:300;color:rgba(244,242,234,.68)}
+.hero h1{margin:0;font-family:"Jost",sans-serif;font-size:clamp(76px,10.4vw,154px);font-weight:200;line-height:.9;letter-spacing:-.065em;color:rgba(239,241,238,.24);-webkit-text-fill-color:rgba(239,241,238,.24);-webkit-text-stroke:0;mix-blend-mode:screen;text-shadow:0 0 18px rgba(226,235,230,.035);opacity:.9;transition:color .65s ease,-webkit-text-fill-color .65s ease,text-shadow .65s ease,opacity .65s ease;cursor:default}.hero h1:hover{color:rgba(255,255,250,.96);-webkit-text-fill-color:rgba(255,255,250,.96);text-shadow:0 0 22px rgba(255,255,245,.2),0 0 52px rgba(231,240,235,.12);opacity:1}
+.hero .enter{margin-top:43px;gap:0;min-width:66px;justify-content:center;opacity:.76}
+.hero .enter:hover{opacity:1}
+.hero-coordinate{position:absolute;left:5.5vw;top:50%;transform:translateY(-50%);font-size:7px;line-height:1.9;letter-spacing:.19em;color:rgba(242,239,231,.68);text-transform:uppercase}
+.hero-side-note{position:absolute;right:5.5vw;top:50%;writing-mode:vertical-rl;transform:translateY(-50%);font-size:7px;letter-spacing:.25em;color:rgba(242,239,231,.66)}
+.hero-foot-minimal{justify-content:center;bottom:32px}
+.hero-foot-minimal .scroll-mark{display:flex;align-items:center;justify-content:center;width:30px;height:30px}
+.hero-foot-minimal .scroll-mark:before{content:"";display:block;width:1px;height:20px;background:linear-gradient(to bottom,rgba(244,241,232,.62),rgba(244,241,232,0));animation:scroll-whisper 2.2s ease-in-out infinite}
+.hero-foot-minimal .scroll-mark i{display:none}
+@media(max-width:760px){.hero-content{transform:translateY(-1vh)}.hero h1{font-size:clamp(62px,14vw,104px);letter-spacing:-.065em}.hero .eyebrow{font-size:6px;margin-bottom:19px}.hero-coordinate{left:6vw;top:auto;bottom:105px;transform:none;font-size:6px}.hero-side-note{display:none}.hero .enter{margin-top:34px}}
+
+/* ENTER — a quiet portal, not a conventional call-to-action */
+.hero .enter.enter-portal{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:82px;height:92px;min-width:0;margin:34px auto 0;padding:0;border:0;background:transparent;opacity:.78;transition:opacity .5s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.enter-portal .enter-orbit{position:relative;display:block;width:48px;height:48px;border:1px solid rgba(240,239,229,.32);border-radius:50%;transform:rotate(-28deg) scaleY(.72);transition:all .7s cubic-bezier(.2,.7,.2,1)}
+.enter-portal .enter-orbit:before,.enter-portal .enter-orbit:after{content:"";position:absolute;inset:-5px -2px;border:1px solid rgba(240,239,229,.14);border-radius:50%;transform:rotate(58deg) scaleY(.7)}
+.enter-portal .enter-orbit:after{inset:8px;border-color:rgba(240,239,229,.2);transform:none}
+.enter-portal .enter-orbit i{position:absolute;top:2px;right:7px;width:3px;height:3px;border-radius:50%;background:rgba(255,253,244,.86);box-shadow:0 0 9px 2px rgba(255,250,230,.35)}
+.enter-portal .enter-label{font-family:"Inter",sans-serif;font-size:7px;letter-spacing:.38em;font-weight:300;color:rgba(245,243,235,.66);padding-left:.38em;transition:color .5s ease,letter-spacing .5s ease,text-shadow .5s ease}
+.enter-portal .enter-gateway:hover{opacity:1;transform:translateY(-2px)}
+.enter-portal:hover .enter-orbit{border-color:rgba(255,253,244,.8);box-shadow:0 0 20px rgba(245,242,230,.1),inset 0 0 12px rgba(245,242,230,.07);transform:rotate(-18deg) scaleY(.78) scale(1.08)}
+.enter-portal:hover .enter-orbit:before{border-color:rgba(255,253,244,.34);inset:-8px -4px}
+.enter-portal:hover .enter-label{color:rgba(255,255,249,.96);letter-spacing:.46em;text-shadow:0 0 12px rgba(255,255,245,.24)}
+.enter-portal:focus-visible{outline:1px solid rgba(255,255,245,.55);outline-offset:8px;border-radius:50%}
+@media(max-width:760px){.hero .enter.enter-portal{margin-top:28px}}
+
+/* HERO annotations — quiet until the pointer arrives */
+.hero .eyebrow,
+.hero .hero-coordinate,
+.hero .hero-side-note{
+  color:rgba(239,241,238,.24);
+  text-shadow:0 0 18px rgba(226,235,230,.035);
+  opacity:.9;
+  transition:color .65s ease,text-shadow .65s ease,opacity .65s ease;
+}
+.hero .hero-orbit{
+  opacity:.22;
+  filter:drop-shadow(0 0 5px rgba(226,235,230,.025));
+  transition:opacity .65s ease,filter .65s ease;
+}
+.hero .eyebrow:hover,
+.hero .hero-coordinate:hover,
+.hero .hero-side-note:hover{
+  color:rgba(255,255,250,.96);
+  text-shadow:0 0 22px rgba(255,255,245,.2),0 0 52px rgba(231,240,235,.12);
+  opacity:1;
+}
+.hero .hero-orbit:hover{
+  opacity:1;
+  filter:drop-shadow(0 0 10px rgba(255,255,245,.2)) drop-shadow(0 0 28px rgba(231,240,235,.12));
+}
+@media (hover:none), (pointer:coarse){
+  .hero .eyebrow,.hero .hero-coordinate,.hero .hero-side-note{color:rgba(239,241,238,.58);opacity:1}
+  .hero .hero-orbit{opacity:.58}
+}
+
+
+/* A wider field of attraction around the hero annotations */
+.hero .eyebrow.is-near,
+.hero .hero-coordinate.is-near,
+.hero .hero-side-note.is-near{
+  color:rgba(255,255,250,.96);
+  text-shadow:0 0 22px rgba(255,255,245,.2),0 0 52px rgba(231,240,235,.12);
+  opacity:1;
+}
+.hero .hero-orbit.is-near{
+  opacity:1;
+  filter:drop-shadow(0 0 10px rgba(255,255,245,.2)) drop-shadow(0 0 28px rgba(231,240,235,.12));
+}
+/* The invitation: a small, breathing aperture rather than a button */
+.hero .enter.enter-portal{
+  width:112px;height:104px;gap:10px;margin-top:29px;
+  opacity:.72;transform:none;overflow:visible;
+}
+.enter-portal .enter-gateway{
+  position:relative;display:block;width:39px;height:48px;
+  border:1px solid rgba(240,241,233,.34);border-radius:50%;
+  transform:perspective(70px) rotateY(-13deg) scaleX(.76);
+  box-shadow:0 0 18px rgba(235,240,232,.035),inset 0 0 15px rgba(235,240,232,.035);
+  transition:all .8s cubic-bezier(.2,.7,.2,1);
+  animation:gateway-breathe 4.8s ease-in-out infinite alternate;
+}
+.enter-portal .enter-gateway:before,
+.enter-portal .enter-gateway:after{
+  content:"";position:absolute;inset:-7px -10px;border:1px solid rgba(240,241,233,.13);
+  border-radius:50%;transform:rotate(-18deg) scaleX(1.12);
+  transition:all .8s cubic-bezier(.2,.7,.2,1);
+}
+.enter-portal .enter-gateway:after{
+  inset:7px -2px;border-color:rgba(240,241,233,.19);transform:rotate(12deg) scaleX(.82);
+}
+.enter-portal .enter-gateway i{
+  position:absolute;left:50%;top:50%;width:4px;height:4px;border-radius:50%;
+  transform:translate(-50%,-50%);background:#fffdf4;
+  box-shadow:0 0 8px 3px rgba(255,252,235,.28),0 0 24px 8px rgba(225,238,230,.13);
+}
+.enter-portal .enter-gateway b{
+  position:absolute;inset:-17px -21px;border:1px solid rgba(240,241,233,.075);
+  border-radius:50%;transform:scale(.82);opacity:0;
+  animation:gateway-wave 3.6s ease-out infinite;
+}
+@keyframes gateway-breathe{
+  from{box-shadow:0 0 12px rgba(235,240,232,.025),inset 0 0 10px rgba(235,240,232,.025)}
+  to{box-shadow:0 0 24px rgba(235,240,232,.11),inset 0 0 18px rgba(235,240,232,.07)}
+}
+@keyframes gateway-wave{
+  0%{transform:scale(.72);opacity:0}
+  22%{opacity:.48}
+  100%{transform:scale(1.22);opacity:0}
+}
+.enter-portal .enter-label{
+  font-family:"Jost",sans-serif;font-size:6px;font-weight:200;
+  letter-spacing:.34em;padding-left:.34em;color:rgba(245,243,235,.52);
+  transition:all .65s ease;
+}
+.enter-portal .enter-gateway:hover{opacity:1;transform:translateY(-3px)}
+.enter-portal .enter-gateway:hover{
+  border-color:rgba(255,255,250,.82);transform:perspective(70px) rotateY(-13deg) scaleX(.84) scale(1.08);
+  box-shadow:0 0 25px rgba(245,242,230,.15),inset 0 0 20px rgba(245,242,230,.11);
+}
+.enter-portal .enter-gateway:hover:before{inset:-11px -15px;border-color:rgba(255,253,244,.3)}
+.enter-portal .enter-gateway:hover:after{border-color:rgba(255,253,244,.42)}
+.enter-portal:hover .enter-label{color:rgba(255,255,249,.96);letter-spacing:.4em;text-shadow:0 0 14px rgba(255,255,245,.24)}
+@media(max-width:760px){.hero .enter.enter-portal{margin-top:25px}}
+@media(prefers-reduced-motion:reduce){.enter-portal .enter-gateway,.enter-portal .enter-gateway b{animation:none}}
+
+
+/* THE LITTLE DOOR — a quiet threshold into Elsewhere */
+.hero .enter.enter-portal{
+  width:118px;height:112px;margin-top:28px;gap:12px;
+  opacity:.82;overflow:visible;transform:none;
+}
+.enter-portal .enter-gateway{
+  position:relative;display:block;width:38px;height:52px;
+  border:0;border-radius:0;transform:none;overflow:visible;
+  background:transparent;box-shadow:none;animation:none;
+  perspective:500px;isolation:isolate;
+}
+.enter-portal .enter-gateway:before{
+  content:"";position:absolute;z-index:-2;left:-25px;right:-25px;top:5px;bottom:-22px;
+  background:radial-gradient(ellipse at 50% 58%,rgba(239,235,213,.23),rgba(218,226,218,.09) 34%,transparent 72%);
+  opacity:.28;filter:blur(13px);transition:opacity .8s ease,transform .8s ease;
+}
+.enter-portal .enter-gateway:after{
+  content:"";position:absolute;z-index:2;inset:0;
+  border:1px solid rgba(238,237,225,.56);
+  border-bottom-color:rgba(238,237,225,.28);
+  border-radius:21px 21px 2px 2px / 25px 25px 2px 2px;
+  box-shadow:0 0 12px rgba(236,237,222,.07),inset 0 0 12px rgba(236,237,222,.035);
+  pointer-events:none;transition:box-shadow .8s ease,border-color .8s ease;
+}
+.enter-portal .enter-gateway b{
+  position:absolute;z-index:1;inset:2px 2px 1px;
+  border:1px solid rgba(239,238,226,.32);
+  border-bottom-color:rgba(239,238,226,.18);
+  border-radius:18px 18px 1px 1px / 22px 22px 1px 1px;
+  background:linear-gradient(180deg,rgba(222,227,217,.035),rgba(8,12,14,.12) 72%);
+  transform:none;opacity:1;animation:none;
+  transform-origin:left center;
+  transition:transform .95s cubic-bezier(.2,.72,.18,1),background .8s ease,border-color .8s ease;
+  box-shadow:inset 0 0 12px rgba(230,235,220,.035);
+}
+.enter-portal .enter-gateway i{
+  position:absolute;z-index:3;left:27px;top:28px;width:4px;height:4px;
+  border-radius:50%;transform:none;background:rgba(255,252,232,.96);
+  box-shadow:0 0 4px 2px rgba(255,249,218,.42),0 0 13px 5px rgba(245,237,202,.28);
+  transition:left .95s ease,box-shadow .8s ease;
+}
+.enter-portal .enter-label{
+  font-family:"Jost",sans-serif;font-size:6px;font-weight:200;
+  letter-spacing:.34em;padding-left:.34em;color:rgba(245,243,235,.48);
+  transition:color .7s ease,text-shadow .7s ease;
+}
+.enter-portal .enter-gateway:hover,.enter-portal .enter-gateway:hover{opacity:1;transform:translateY(-2px)}
+.enter-portal .enter-gateway:hover:before,.enter-portal .enter-gateway:hover:before{
+  opacity:1;transform:scale(1.2);
+}
+.enter-portal .enter-gateway:hover:after,.enter-portal .enter-gateway:hover:after{
+  border-color:rgba(255,253,240,.88);
+  box-shadow:0 0 18px rgba(246,243,222,.2),0 0 42px rgba(232,238,218,.12),inset 0 0 17px rgba(246,243,222,.08);
+}
+.enter-portal .enter-gateway:hover b,.enter-portal .enter-gateway:hover b{
+  transform:perspective(180px) rotateY(-48deg);
+  border-color:rgba(255,252,235,.55);
+  background:linear-gradient(90deg,rgba(246,241,218,.2),rgba(9,13,15,.1));
+}
+.enter-portal .enter-gateway:hover i,.enter-portal .enter-gateway:hover i{
+  left:25px;box-shadow:0 0 6px 3px rgba(255,250,222,.72),0 0 20px 9px rgba(255,244,204,.5);
+}
+.enter-portal:hover .enter-label,.enter-portal.is-near .enter-label{
+  color:rgba(255,255,249,.9);text-shadow:0 0 14px rgba(255,250,225,.24);
+}
+@media (hover:none),(pointer:coarse){
+  .enter-portal .enter-gateway:before{opacity:.68}
+}
+@media (prefers-reduced-motion:reduce){
+  .enter-portal .enter-gateway b,.enter-portal .enter-gateway:before{transition:none}
+}
+
+  
+/* Refined door geometry: one clear arch, one visible handle, one readable word */
+.hero .enter.enter-portal{
+  width:100px;height:104px;gap:11px;margin-top:28px;
+  display:flex;align-items:center;justify-content:flex-start;
+  opacity:.86;
+}
+.enter-portal .enter-gateway{
+  width:42px;height:54px;flex:0 0 42px;
+  perspective:none;isolation:isolate;
+}
+.enter-portal .enter-gateway:before{
+  z-index:0;left:-19px;right:-19px;top:9px;bottom:-18px;
+  opacity:.3;filter:blur(12px);
+  background:radial-gradient(ellipse at 50% 58%,rgba(255,244,210,.3),rgba(224,231,219,.1) 42%,transparent 74%);
+}
+.enter-portal .enter-gateway:after{
+  z-index:2;inset:0;border:1px solid rgba(238,237,225,.62);
+  border-radius:22px 22px 1px 1px;
+  box-shadow:0 0 10px rgba(236,237,222,.08),inset 0 0 10px rgba(236,237,222,.035);
+}
+.enter-portal .enter-gateway b{
+  z-index:1;inset:1px 1px 0;
+  border:1px solid rgba(239,238,226,.42);
+  border-bottom:0;border-radius:20px 20px 0 0;
+  background:linear-gradient(180deg,rgba(233,232,214,.07),rgba(9,13,15,.13) 80%);
+  transform:none;transform-origin:left center;
+  box-shadow:inset 0 0 10px rgba(230,235,220,.04);
+}
+.enter-portal .enter-gateway i{
+  z-index:3;left:31px;top:29px;width:3px;height:3px;
+  transform:translate(-50%,-50%);
+  box-shadow:0 0 4px 2px rgba(255,249,218,.62),0 0 12px 5px rgba(245,237,202,.34);
+}
+.enter-portal .enter-label{
+  display:block;white-space:nowrap;
+  font-family:"Jost",sans-serif;font-size:8px;font-weight:300;
+  line-height:1;letter-spacing:.24em;padding:0 0 0 .24em;
+  color:rgba(245,243,235,.62);
+}
+.enter-portal .enter-gateway:hover b,.enter-portal .enter-gateway:hover b{
+  transform:perspective(180px) rotateY(-38deg);
+  border-color:rgba(255,252,235,.62);
+  background:linear-gradient(90deg,rgba(255,244,210,.23),rgba(9,13,15,.08));
+}
+.enter-portal .enter-gateway:hover:before,.enter-portal .enter-gateway:hover:before{
+  opacity:1;transform:scale(1.14);
+}
+.enter-portal .enter-gateway:hover:after,.enter-portal .enter-gateway:hover:after{
+  border-color:rgba(255,253,240,.9);
+  box-shadow:0 0 16px rgba(246,243,222,.22),0 0 34px rgba(232,238,218,.14),inset 0 0 14px rgba(246,243,222,.08);
+}
+.enter-portal:hover .enter-label,.enter-portal.is-near .enter-label{
+  letter-spacing:.27em;color:rgba(255,255,249,.94);
+}
+@media(max-width:760px){
+ .hero .enter.enter-portal{width:100px;height:100px}
+ .enter-portal .enter-label{font-size:8px}
+}
+
+
+/* FINAL PORTAL: upright solid luminous arch, with a slow-opening door */
+.hero .enter.enter-portal{
+  width:116px;height:126px;margin:24px auto 0;padding:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:11px;opacity:.96;transform:none;overflow:visible;
+}
+.enter-portal .enter-gateway{
+  position:relative;display:block;flex:0 0 68px;
+  width:52px;height:68px;transform:none!important;
+  perspective:none;isolation:isolate;overflow:visible;
+}
+.enter-portal .enter-gateway:before{
+  content:"";position:absolute;z-index:0;inset:-15px -24px -20px;
+  border-radius:50% 50% 8% 8%;
+  background:radial-gradient(ellipse at 50% 64%,rgba(255,239,190,.42),rgba(245,237,207,.19) 35%,rgba(220,231,222,.07) 58%,transparent 76%);
+  filter:blur(13px);opacity:.62;transform:scale(.94);
+  transition:opacity 1.1s ease,transform 1.1s ease;
+}
+.enter-portal .enter-gateway:after{
+  content:"";position:absolute;z-index:3;inset:0;
+  border:1px solid rgba(255,248,222,.82);
+  border-radius:26px 26px 2px 2px;
+  border-bottom-color:rgba(255,245,215,.5);
+  box-shadow:0 0 12px rgba(255,244,207,.22),0 0 30px rgba(255,239,196,.1),inset 0 0 12px rgba(255,244,207,.1);
+  pointer-events:none;transition:box-shadow 1s ease,border-color 1s ease;
+}
+.enter-portal .enter-gateway b{
+  position:absolute;z-index:2;inset:2px 2px 1px;
+  display:block;border:1px solid rgba(255,248,225,.62);
+  border-bottom:0;border-radius:23px 23px 0 0;
+  background:linear-gradient(155deg,rgba(255,250,225,.32),rgba(237,231,205,.16) 48%,rgba(14,19,20,.26) 100%);
+  box-shadow:inset 0 0 18px rgba(255,244,210,.16),0 0 12px rgba(255,241,205,.1);
+  transform:none;transform-origin:left center;
+  transition:transform 1.35s cubic-bezier(.2,.72,.18,1),background 1.1s ease,box-shadow 1.1s ease,border-color 1.1s ease;
+}
+.enter-portal .enter-gateway i{
+  position:absolute;z-index:4;left:43px;top:37px;
+  width:4px;height:4px;border-radius:50%;transform:translate(-50%,-50%);
+  background:#fffce9;
+  box-shadow:0 0 5px 2px rgba(255,248,216,.8),0 0 16px 7px rgba(255,235,179,.55);
+  transition:box-shadow 1s ease,left 1.2s ease;
+}
+.enter-portal .enter-label{
+  display:block;white-space:nowrap;
+  font-family:"Jost",sans-serif;font-size:8px;font-weight:300;
+  line-height:1;letter-spacing:.28em;padding-left:.28em;
+  color:rgba(250,247,235,.78);
+  text-shadow:0 0 10px rgba(255,247,220,.12);
+  transition:color .8s ease,text-shadow .8s ease,letter-spacing .8s ease;
+}
+.enter-portal .enter-gateway:hover,.enter-portal .enter-gateway:hover{opacity:1;transform:translateY(-2px)}
+.enter-portal .enter-gateway:hover:before,.enter-portal .enter-gateway:hover:before{
+  opacity:1;transform:scale(1.22);
+}
+.enter-portal .enter-gateway:hover:after,.enter-portal .enter-gateway:hover:after{
+  border-color:rgba(255,253,239,.98);
+  box-shadow:0 0 20px rgba(255,245,213,.42),0 0 54px rgba(255,235,183,.24),inset 0 0 18px rgba(255,244,210,.18);
+}
+.enter-portal .enter-gateway:hover b,.enter-portal .enter-gateway:hover b{
+  transform:perspective(260px) rotateY(-66deg);
+  border-color:rgba(255,252,235,.86);
+  background:linear-gradient(90deg,rgba(255,248,222,.66),rgba(255,238,193,.32) 42%,rgba(11,16,17,.12));
+  box-shadow:inset 0 0 20px rgba(255,245,210,.34),0 0 22px rgba(255,239,196,.3);
+}
+.enter-portal .enter-gateway:hover i,.enter-portal .enter-gateway:hover i{
+  box-shadow:0 0 7px 3px rgba(255,251,226,.95),0 0 24px 11px rgba(255,235,179,.8);
+}
+.enter-portal:hover .enter-label,.enter-portal.is-near .enter-label{
+  color:#fffdf4;letter-spacing:.32em;
+  text-shadow:0 0 16px rgba(255,246,216,.48),0 0 30px rgba(255,235,190,.2);
+}
+/* Keep the surrounding coordinates legible; proximity brings them to full light */
+.hero .eyebrow,.hero .hero-coordinate,.hero .hero-side-note{
+  color:rgba(244,243,235,.48);opacity:1;
+  text-shadow:0 0 12px rgba(235,239,230,.08);
+}
+.hero .hero-orbit{opacity:.4;filter:drop-shadow(0 0 8px rgba(226,235,230,.08))}
+.hero .eyebrow.is-near,.hero .hero-coordinate.is-near,.hero .hero-side-note.is-near{
+  color:rgba(255,255,250,.99);opacity:1;
+  text-shadow:0 0 18px rgba(255,255,245,.32),0 0 42px rgba(231,240,235,.2);
+}
+.hero .hero-orbit.is-near{opacity:.95;filter:drop-shadow(0 0 12px rgba(255,255,245,.3)) drop-shadow(0 0 34px rgba(231,240,235,.2))}
+@media(max-width:760px){
+ .hero .enter.enter-portal{width:110px;height:120px;margin-top:22px}
+ .enter-portal .enter-gateway{width:48px;height:64px;flex-basis:64px}
+ .hero .eyebrow,.hero .hero-coordinate{color:rgba(244,243,235,.62)}
+}
+@media(prefers-reduced-motion:reduce){
+ .enter-portal .enter-gateway b,.enter-portal .enter-gateway:before{transition:none}
+}
+
+
+/* Geometry correction: keep the arch perfectly frontal; suggest opening without perspective skew */
+.enter-portal .enter-gateway,
+.enter-portal .enter-gateway:hover,
+.enter-portal .enter-gateway:hover{
+  transform:none!important;
+  perspective:none!important;
+  rotate:none!important;
+  skew:none!important;
+}
+.enter-portal .enter-gateway:before,
+.enter-portal .enter-gateway:after{
+  transform:none!important;
+}
+.enter-portal .enter-gateway:after{
+  border-radius:26px 26px 2px 2px!important;
+}
+.enter-portal .enter-gateway b{
+  transform:none!important;
+  transform-origin:left center;
+}
+.enter-portal .enter-gateway:hover b,
+.enter-portal .enter-gateway:hover b{
+  /* A quiet sideways glide reads as an opening door without distorting the arch */
+  transform:translateX(13px) scaleX(.68)!important;
+  opacity:.48;
+}
+
+
+/* A finer threshold: small doorway, deep warm light, and a quiet invitation */
+.hero .enter.enter-portal{
+  width:76px;height:88px;min-width:0;margin:25px auto 0;padding:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:9px;opacity:1;overflow:visible;transform:none;
+}
+.enter-portal .enter-gateway{
+  position:relative;display:block;flex:0 0 48px;
+  width:34px;height:48px;overflow:visible;
+  transform:none!important;perspective:none!important;isolation:isolate;
+}
+/* Light wells behind the doorway, like a passage opening into a bright elsewhere */
+.enter-portal .enter-gateway:before{
+  content:"";position:absolute;z-index:0;
+  left:-35px;right:-35px;top:-16px;bottom:-31px;
+  border-radius:50%;
+  background:
+    radial-gradient(ellipse at 50% 62%,rgba(255,250,225,.92) 0%,rgba(255,239,190,.52) 17%,rgba(255,226,166,.22) 38%,rgba(226,235,224,.08) 57%,transparent 74%);
+  filter:blur(13px);opacity:.68;transform:scale(.92);
+  transition:opacity 1.25s ease,transform 1.5s cubic-bezier(.16,.7,.15,1),filter 1.2s ease;
+}
+.enter-portal .enter-gateway:after{
+  content:"";position:absolute;z-index:3;inset:0;
+  border:1px solid rgba(255,248,222,.78);
+  border-radius:18px 18px 1px 1px;
+  border-bottom-color:rgba(255,245,215,.55);
+  box-shadow:0 0 8px rgba(255,244,207,.2),0 0 22px rgba(255,239,196,.11),inset 0 0 8px rgba(255,244,207,.08);
+  pointer-events:none;transition:box-shadow 1.1s ease,border-color 1.1s ease;
+}
+.enter-portal .enter-gateway b{
+  position:absolute;z-index:2;inset:1px 1px 0;
+  display:block;border:1px solid rgba(255,248,225,.68);
+  border-bottom:0;border-radius:16px 16px 0 0;
+  background:linear-gradient(180deg,rgba(255,252,232,.42),rgba(255,244,211,.25) 55%,rgba(15,19,18,.2));
+  box-shadow:inset 0 0 12px rgba(255,244,210,.18),0 0 8px rgba(255,241,205,.12);
+  transform:none!important;transform-origin:left center;opacity:1;
+  transition:transform 1.45s cubic-bezier(.16,.7,.15,1),opacity 1.2s ease,background 1.2s ease,box-shadow 1.2s ease;
+}
+.enter-portal .enter-gateway i{
+  position:absolute;z-index:4;left:27px;top:25px;
+  width:3px;height:3px;border-radius:50%;transform:translate(-50%,-50%);
+  background:#fffef2;
+  box-shadow:0 0 5px 2px rgba(255,251,224,.95),0 0 15px 7px rgba(255,235,179,.68);
+  transition:box-shadow 1s ease;
+}
+.enter-portal .enter-label{
+  display:block;width:34px;max-width:34px;white-space:nowrap;
+  text-align:center;box-sizing:border-box;
+  font-family:"Jost",sans-serif;font-size:6px;font-weight:400;
+  line-height:1;letter-spacing:.2em;padding-left:.2em;
+  color:rgba(255,251,239,.84);
+  text-shadow:0 0 9px rgba(255,247,220,.2);
+  transition:color .8s ease,text-shadow .8s ease,letter-spacing .8s ease;
+}
+.enter-portal .enter-gateway:hover,.enter-portal .enter-gateway:hover{opacity:1;transform:translateY(-1px)}
+.enter-portal .enter-gateway:hover:before,.enter-portal .enter-gateway:hover:before{
+  opacity:1;transform:scale(1.42);filter:blur(16px);
+}
+.enter-portal .enter-gateway:hover:after,.enter-portal .enter-gateway:hover:after{
+  border-color:rgba(255,255,247,.98);
+  box-shadow:0 0 13px rgba(255,249,222,.5),0 0 34px rgba(255,235,183,.32),inset 0 0 12px rgba(255,247,220,.2);
+}
+/* The leaf glides aside; the bright passage remains upright and visible behind it */
+.enter-portal .enter-gateway:hover b,.enter-portal .enter-gateway:hover b{
+  transform:translateX(19px) scaleX(.28)!important;
+  opacity:.42;
+  background:linear-gradient(90deg,rgba(255,252,232,.76),rgba(255,239,193,.38),rgba(255,239,193,0));
+  box-shadow:0 0 18px rgba(255,239,196,.4),inset 0 0 12px rgba(255,245,210,.3);
+}
+.enter-portal .enter-gateway:hover i,.enter-portal .enter-gateway:hover i{
+  box-shadow:0 0 7px 3px rgba(255,255,240,1),0 0 25px 12px rgba(255,231,164,.95);
+}
+.enter-portal:hover .enter-label,.enter-portal.is-near .enter-label{
+  color:#fffdf4;text-shadow:0 0 13px rgba(255,246,216,.52);
+}
+@media(max-width:760px){
+ .hero .enter.enter-portal{width:72px;height:84px;margin-top:21px}
+ .enter-portal .enter-gateway{width:32px;height:46px;flex-basis:46px}
+ .enter-portal .enter-label{width:32px;max-width:32px;font-size:6px}
+}
+@media(prefers-reduced-motion:reduce){
+ .enter-portal .enter-gateway:before,.enter-portal .enter-gateway b{transition:none}
+}
+
+
+/* A path of luminous stepping stones unfolds from the threshold */
+.hero .enter.enter-portal{
+  width:118px;height:164px;margin:18px auto 0;padding:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+  gap:0;overflow:visible;opacity:1;
+}
+.enter-portal .enter-gateway{
+  flex:0 0 48px;width:34px;height:48px;
+}
+.enter-portal .enter-path{
+  position:relative;display:block;width:100px;height:91px;
+  margin-top:0;pointer-events:none;
+  transform:perspective(130px) rotateX(48deg) scaleY(.9);
+  transform-origin:top center;
+}
+.enter-portal .enter-path i{
+  position:absolute;display:block;height:5px;border-radius:50%;
+  background:rgba(255,244,205,.92);
+  opacity:0;filter:blur(1.5px);
+  box-shadow:0 0 5px 2px rgba(255,240,192,.5),0 0 13px 5px rgba(255,225,164,.22);
+  transform:translateY(-8px) scale(.55);
+  transition:opacity .85s ease,transform 1.15s cubic-bezier(.16,.72,.18,1),filter .9s ease,box-shadow .9s ease;
+}
+.enter-portal .enter-path i:nth-child(1){left:47px;top:2px;width:7px}
+.enter-portal .enter-path i:nth-child(2){left:39px;top:12px;width:9px}
+.enter-portal .enter-path i:nth-child(3){left:53px;top:12px;width:8px}
+.enter-portal .enter-path i:nth-child(4){left:30px;top:25px;width:12px}
+.enter-portal .enter-path i:nth-child(5){left:47px;top:24px;width:13px}
+.enter-portal .enter-path i:nth-child(6){left:65px;top:26px;width:11px}
+.enter-portal .enter-path i:nth-child(7){left:23px;top:40px;width:13px}
+.enter-portal .enter-path i:nth-child(8){left:41px;top:39px;width:15px}
+.enter-portal .enter-path i:nth-child(9){left:62px;top:41px;width:14px}
+.enter-portal .enter-path i:nth-child(10){left:80px;top:42px;width:11px}
+.enter-portal .enter-path i:nth-child(11){left:14px;top:56px;width:15px}
+.enter-portal .enter-path i:nth-child(12){left:35px;top:55px;width:17px}
+.enter-portal .enter-path i:nth-child(13){left:58px;top:56px;width:17px}
+.enter-portal .enter-path i:nth-child(14){left:82px;top:57px;width:15px}
+.enter-portal .enter-path i:nth-child(15){left:4px;top:73px;width:17px}
+.enter-portal .enter-path i:nth-child(16){left:28px;top:72px;width:19px}
+.enter-portal .enter-path i:nth-child(17){left:54px;top:73px;width:19px}
+.enter-portal .enter-path i:nth-child(18){left:81px;top:73px;width:17px}
+.enter-portal .enter-path:before{
+  content:"";position:absolute;inset:0 5px;
+  background:radial-gradient(ellipse at 50% 0%,rgba(255,245,211,.18),rgba(255,230,180,.1) 35%,transparent 76%);
+  filter:blur(9px);opacity:0;transition:opacity 1.1s ease;
+}
+.enter-portal .enter-gateway:hover ~ .enter-path i,.enter-portal .enter-gateway:hover ~ .enter-path i{
+  opacity:.9;transform:translateY(0) scale(1);
+  filter:blur(.5px);
+}
+.enter-portal .enter-gateway:hover ~ .enter-path i:nth-child(3n),.enter-portal .enter-gateway:hover ~ .enter-path i:nth-child(3n){
+  opacity:1;box-shadow:0 0 7px 3px rgba(255,246,211,.75),0 0 20px 8px rgba(255,225,164,.38);
+}
+.enter-portal .enter-gateway:hover ~ .enter-path:before,.enter-portal .enter-gateway:hover ~ .enter-path:before{opacity:1}
+.enter-portal .enter-gateway:hover:before,.enter-portal .enter-gateway:hover:before{
+  opacity:1;transform:scale(1.35);filter:blur(16px)
+}
+@media(max-width:760px){
+ .hero .enter.enter-portal{width:112px;height:150px;margin-top:15px}
+ .enter-portal .enter-path{transform:perspective(130px) rotateX(48deg) scaleY(.82)}
+}
+@media(prefers-reduced-motion:reduce){
+ .enter-portal .enter-path i{transition:none}
+}
+
+
+/* Replace the scattered stones with a single fine, cool-white luminous path */
+.enter-portal .enter-path{
+  width:78px;height:96px;margin-top:1px;
+  transform:perspective(150px) rotateX(43deg) scaleY(.94);
+  transform-origin:top center;
+}
+.enter-portal .enter-path i{display:none!important}
+.enter-portal .enter-path:before{
+  content:"";position:absolute;z-index:0;
+  left:50%;top:0;bottom:0;width:44px;
+  transform:translateX(-50%);
+  background:radial-gradient(ellipse at 50% 12%,rgba(248,251,255,.2),rgba(235,243,251,.1) 34%,rgba(222,235,247,.045) 58%,transparent 76%);
+  filter:blur(9px);opacity:0;
+  transition:opacity 1.4s ease,filter 1.4s ease;
+}
+.enter-portal .enter-path:after{
+  content:"";position:absolute;z-index:1;
+  left:50%;top:1px;bottom:3px;width:2px;
+  transform:translateX(-50%);
+  clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);
+  background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(244,249,255,.3) 52%,rgba(230,241,251,.08));
+  filter:blur(1.2px);
+  opacity:0;
+  box-shadow:0 0 9px rgba(241,248,255,.28),0 0 22px rgba(224,238,252,.12);
+  transition:opacity 1.5s ease,filter 1.5s ease,width 1.5s ease;
+}
+.enter-portal .enter-gateway:hover ~ .enter-path:before{
+  opacity:.88;filter:blur(12px);
+}
+.enter-portal .enter-gateway:hover ~ .enter-path:after,.enter-portal .enter-gateway:hover ~ .enter-path:after{
+  opacity:.9;filter:blur(1.6px);width:3px;
+}
+@media(max-width:760px){
+ .enter-portal .enter-path{width:72px;height:88px}
+}
+
+
+/* ELSEWHERE / hero art direction refinement */
+.nav .brand{font-size:20px;letter-spacing:.2em;color:rgba(250,250,246,.9);display:flex;align-items:center;gap:10px}
+.nav .brand-symbol{width:25px;height:16px;opacity:.82;stroke:currentColor;fill:none;stroke-width:1.15}
+.nav-links{gap:clamp(18px,2.8vw,42px)}
+.nav-links a{color:rgba(246,247,244,.82);font-size:8px;font-weight:500;letter-spacing:.19em;text-shadow:0 1px 12px rgba(0,0,0,.28);transition:color .35s ease,opacity .35s ease,letter-spacing .35s ease}
+.nav-links a:hover,.nav-links a.active{color:#fff;letter-spacing:.22em}
+.hero-content{top:-22px}
+.hero .eyebrow{color:rgba(248,249,246,.72);opacity:1;text-shadow:0 1px 16px rgba(5,10,14,.34);letter-spacing:.38em;transition:color .6s ease,text-shadow .6s ease}
+.hero h1{font-family:"Jost",sans-serif;font-weight:200;font-size:clamp(82px,12.4vw,174px);line-height:.88;letter-spacing:-.062em;color:rgba(246,248,246,.56);-webkit-text-fill-color:rgba(246,248,246,.56);-webkit-text-stroke:0;text-shadow:0 2px 34px rgba(4,9,13,.28),0 0 24px rgba(235,243,245,.08);mix-blend-mode:screen;opacity:1;transition:color .7s ease,-webkit-text-fill-color .7s ease,text-shadow .7s ease}
+.hero h1:hover{color:rgba(255,255,252,.96);-webkit-text-fill-color:rgba(255,255,252,.96);text-shadow:0 0 24px rgba(244,249,250,.24),0 3px 38px rgba(2,7,11,.3)}
+.hero-coordinate,.hero-side-note{color:rgba(245,247,244,.72);opacity:1;text-shadow:0 1px 14px rgba(3,8,12,.42);transition:color .65s ease,text-shadow .65s ease,opacity .65s ease}
+.hero-coordinate{font-size:8px;letter-spacing:.19em}
+.hero-side-note{font-size:8px;letter-spacing:.3em}
+.hero .hero-orbit{opacity:.32;filter:drop-shadow(0 0 7px rgba(235,244,245,.09))}
+.hero .eyebrow.is-near,.hero .hero-coordinate.is-near,.hero .hero-side-note.is-near{color:rgba(255,255,253,.99);text-shadow:0 0 20px rgba(255,255,255,.3),0 1px 16px rgba(0,0,0,.34)}
+.hero .hero-orbit.is-near{opacity:.88;filter:drop-shadow(0 0 13px rgba(255,255,255,.26)) drop-shadow(0 0 34px rgba(230,242,248,.16))}
+.hero .enter.enter-portal{width:88px;height:146px;margin:24px auto 0;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:0;opacity:1;overflow:visible;transform:none}
+.enter-portal .enter-gateway{position:relative;display:block;flex:0 0 47px;width:33px;height:47px;overflow:visible;transform:none!important;perspective:none!important;isolation:isolate;animation:none;border:0;border-radius:0;box-shadow:none}
+.enter-portal .enter-gateway:before{content:"";position:absolute;z-index:0;left:-42px;right:-42px;top:-20px;bottom:-32px;border-radius:50%;background:radial-gradient(ellipse at 50% 61%,rgba(249,252,255,.42) 0%,rgba(231,241,249,.2) 26%,rgba(219,234,245,.08) 52%,transparent 74%);filter:blur(15px);opacity:.5;transition:opacity 1.25s ease,transform 1.5s cubic-bezier(.16,.7,.15,1),filter 1.2s ease}
+.enter-portal .enter-gateway:after{content:"";position:absolute;z-index:3;inset:0;border:1px solid rgba(245,249,251,.78);border-radius:18px 18px 1px 1px;border-bottom-color:rgba(245,249,251,.48);box-shadow:0 0 9px rgba(240,248,252,.2),0 0 23px rgba(223,239,250,.12),inset 0 0 9px rgba(240,248,252,.1);pointer-events:none;transition:box-shadow 1.1s ease,border-color 1.1s ease}
+.enter-portal .enter-gateway b{position:absolute;z-index:2;inset:1px 1px 0;display:block;border:1px solid rgba(245,249,251,.55);border-bottom:0;border-radius:16px 16px 0 0;background:linear-gradient(180deg,rgba(247,251,253,.25),rgba(229,240,247,.13) 58%,rgba(9,17,22,.12));box-shadow:inset 0 0 14px rgba(242,249,252,.12),0 0 10px rgba(225,240,250,.1);transform:none!important;transform-origin:left center;opacity:1;transition:transform 1.5s cubic-bezier(.16,.7,.15,1),opacity 1.25s ease,background 1.2s ease,box-shadow 1.2s ease}
+.enter-portal .enter-gateway i{position:absolute;z-index:4;left:27px;top:25px;width:3px;height:3px;border-radius:50%;transform:translate(-50%,-50%);background:#fff;box-shadow:0 0 5px 2px rgba(255,255,255,.9),0 0 16px 7px rgba(224,240,251,.5);transition:box-shadow 1s ease}
+.enter-portal .enter-path{position:relative;display:block;width:62px;height:88px;margin-top:0;pointer-events:none;transform:none;transform-origin:top center}
+.enter-portal .enter-path i{display:none!important}
+.enter-portal .enter-path:before{content:"";position:absolute;inset:0 -17px;background:radial-gradient(ellipse at 50% 4%,rgba(249,252,255,.26),rgba(236,245,251,.12) 35%,rgba(226,239,248,.045) 65%,transparent 82%);filter:blur(10px);opacity:0;transition:opacity 1.5s ease,filter 1.5s ease}
+.enter-portal .enter-path:after{content:"";position:absolute;top:0;bottom:0;left:50%;width:2px;transform:translateX(-50%);clip-path:polygon(43% 0,57% 0,100% 100%,0 100%);background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(244,249,253,.34) 45%,rgba(226,240,250,.1));filter:blur(1px);opacity:0;box-shadow:0 0 10px rgba(241,248,253,.24),0 0 25px rgba(225,240,250,.12);transition:opacity 1.55s ease,filter 1.55s ease,width 1.55s ease}
+.enter-portal .enter-gateway:hover:before,.enter-portal .enter-gateway:hover:before{opacity:1;transform:scale(1.35);filter:blur(18px)}
+.enter-portal .enter-gateway:hover:after,.enter-portal .enter-gateway:hover:after{border-color:rgba(255,255,255,.98);box-shadow:0 0 15px rgba(249,252,255,.36),0 0 40px rgba(224,240,251,.2),inset 0 0 14px rgba(246,251,255,.18)}
+.enter-portal .enter-gateway:hover b,.enter-portal .enter-gateway:hover b{transform:translateX(17px) scaleX(.34)!important;opacity:.36;background:linear-gradient(90deg,rgba(255,255,255,.58),rgba(232,243,250,.22),rgba(10,17,22,0));box-shadow:0 0 20px rgba(230,242,250,.32),inset 0 0 14px rgba(245,250,253,.22)}
+.enter-portal .enter-gateway:hover i,.enter-portal .enter-gateway:hover i{box-shadow:0 0 7px 3px rgba(255,255,255,1),0 0 25px 12px rgba(228,241,251,.8)}
+.enter-portal .enter-gateway:hover ~ .enter-path:before,.enter-portal .enter-gateway:hover ~ .enter-path:before{opacity:.9;filter:blur(13px)}
+.enter-portal .enter-gateway:hover ~ .enter-path:after{opacity:.92;filter:blur(1.4px);width:3px}
+@media(max-width:760px){.hero-content{top:-8px}.hero .eyebrow{font-size:6px;letter-spacing:.3em}.hero h1{font-size:clamp(70px,16vw,112px)}.hero-coordinate{color:rgba(248,249,246,.76);font-size:6px}.hero .enter.enter-portal{width:80px;height:130px;margin-top:18px}.enter-portal .enter-path{height:78px;width:56px}}
+@media(prefers-reduced-motion:reduce){.enter-portal .enter-gateway b,.enter-portal .enter-gateway:before,.enter-portal .enter-path:before,.enter-portal .enter-path:after{transition:none}}
+
+
+/* REAL INWARD-OPENING PORTAL — fixed arch, hinged leaf, interior light and floor spill */
+.hero .enter.enter-portal{height:148px;overflow:visible}
+.enter-portal .enter-gateway{
+  perspective:190px!important;
+  transform:none!important;
+  transform-style:preserve-3d;
+  overflow:visible;
+}
+/* The opening itself becomes a bright room beyond the leaf */
+.enter-portal .enter-gateway:before{
+  z-index:1!important;
+  left:-19px!important;right:-19px!important;top:3px!important;bottom:-13px!important;
+  border-radius:48% 48% 2px 2px!important;
+  background:
+    radial-gradient(ellipse at 50% 43%,rgba(255,255,255,.96) 0%,rgba(248,252,255,.72) 18%,rgba(225,239,250,.38) 42%,rgba(194,219,239,.13) 66%,transparent 82%)!important;
+  filter:blur(8px)!important;opacity:.2!important;
+  transform:scale(.84)!important;
+  transition:opacity 1.15s ease,transform 1.5s cubic-bezier(.18,.72,.16,1),filter 1.15s ease!important;
+}
+/* Static architectural arch; never rotates */
+.enter-portal .enter-gateway:after{
+  z-index:5!important;
+  border:1px solid rgba(248,251,255,.82)!important;
+  border-bottom-color:rgba(232,243,251,.5)!important;
+  border-radius:18px 18px 1px 1px!important;
+  box-shadow:0 0 7px rgba(239,247,253,.2),0 0 20px rgba(221,238,250,.1),inset 0 0 8px rgba(241,248,253,.12)!important;
+  transition:box-shadow 1.2s ease,border-color 1.2s ease!important;
+}
+/* Door slab: solid enough to read as a real leaf, with a bevel and a shaded hinge edge */
+.enter-portal .enter-gateway b{
+  z-index:3!important;inset:1px 1px 0!important;
+  display:block!important;
+  border:1px solid rgba(248,251,255,.7)!important;
+  border-bottom:0!important;
+  border-radius:16px 16px 0 0!important;
+  background:
+    linear-gradient(90deg,rgba(10,23,32,.38) 0%,rgba(191,211,225,.18) 8%,rgba(241,248,252,.3) 48%,rgba(114,145,166,.28) 100%),
+    linear-gradient(180deg,rgba(246,251,255,.5),rgba(177,201,218,.24) 56%,rgba(15,30,42,.42))!important;
+  box-shadow:inset 2px 0 5px rgba(255,255,255,.22),inset -5px 0 10px rgba(4,15,24,.3),0 3px 9px rgba(2,10,16,.25)!important;
+  transform:rotateY(0deg)!important;
+  transform-origin:left center!important;
+  transform-style:preserve-3d!important;
+  backface-visibility:visible!important;
+  opacity:1!important;
+  transition:transform 1.65s cubic-bezier(.2,.72,.12,1),box-shadow 1.5s ease,filter 1.5s ease!important;
+}
+/* Small luminous handle on the free edge */
+.enter-portal .enter-gateway i{
+  z-index:6!important;left:27px!important;top:25px!important;
+  width:3px!important;height:3px!important;
+  background:#fff!important;
+  box-shadow:0 0 4px 2px rgba(255,255,255,.95),0 0 10px 4px rgba(224,240,251,.55)!important;
+  transition:transform 1.55s ease,box-shadow 1.2s ease!important;
+}
+/* Inward swing: the hinge stays on the left, the free edge recedes into the bright interior */
+.enter-portal .enter-gateway:hover b,
+.enter-portal .enter-gateway:hover b{
+  transform:rotateY(-72deg)!important;
+  opacity:1!important;
+  filter:brightness(1.12);
+  box-shadow:inset 2px 0 6px rgba(255,255,255,.26),inset -5px 0 12px rgba(4,15,24,.42),8px 3px 18px rgba(1,9,16,.42)!important;
+}
+.enter-portal .enter-gateway:hover:before,
+.enter-portal .enter-gateway:hover:before{
+  opacity:1!important;transform:scale(1.28)!important;filter:blur(12px)!important;
+}
+.enter-portal .enter-gateway:hover:after,
+.enter-portal .enter-gateway:hover:after{
+  border-color:rgba(255,255,255,.99)!important;
+  box-shadow:0 0 13px rgba(248,252,255,.55),0 0 42px rgba(218,237,251,.34),inset 0 0 14px rgba(245,251,255,.2)!important;
+}
+.enter-portal .enter-gateway:hover i,
+.enter-portal .enter-gateway:hover i{
+  transform:translate(-50%,-50%) translateZ(1px)!important;
+  box-shadow:0 0 6px 3px #fff,0 0 19px 9px rgba(225,241,252,.95)!important;
+}
+/* Light spills out of the threshold and travels down the ground plane */
+.enter-portal .enter-path{height:94px!important;width:76px!important;transform:perspective(170px) rotateX(38deg) scaleY(.96)!important;transform-origin:top center!important}
+.enter-portal .enter-path:before{
+  inset:-1px -22px!important;
+  background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.32),rgba(237,246,253,.17) 36%,rgba(220,237,250,.075) 65%,transparent 82%)!important;
+  filter:blur(12px)!important;opacity:0!important;
+  transition:opacity 1.6s ease,filter 1.6s ease!important;
+}
+.enter-portal .enter-path:after{
+  top:0!important;bottom:0!important;width:2px!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.88),rgba(242,249,255,.46) 42%,rgba(224,240,252,.12))!important;
+  filter:blur(1.2px)!important;opacity:0!important;
+  box-shadow:0 0 12px rgba(244,250,255,.35),0 0 34px rgba(220,238,252,.2)!important;
+  transition:opacity 1.6s ease,filter 1.6s ease,width 1.6s ease!important;
+}
+.enter-portal .enter-gateway:hover ~ .enter-path:before,.enter-portal .enter-gateway:hover ~ .enter-path:before{opacity:1!important;filter:blur(15px)!important}
+.enter-portal .enter-gateway:hover ~ .enter-path:after,.enter-portal .enter-gateway:hover ~ .enter-path:after{opacity:.96!important;width:4px!important;filter:blur(1.8px)!important}
+@media(max-width:760px){
+ .hero .enter.enter-portal{height:132px}
+ .enter-portal .enter-path{height:82px!important;width:68px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .enter-portal .enter-gateway b,.enter-portal .enter-gateway:before,.enter-portal .enter-path:before,.enter-portal .enter-path:after{transition:none!important}
+}
+
+
+/* Door activation is deliberately precise: only the arch itself, plus a 10px edge tolerance */
+.enter-portal .enter-gateway:hover b,
+.enter-portal .enter-gateway:hover:before,
+.enter-portal .enter-gateway:hover:after,
+.enter-portal .enter-gateway:hover i,
+.enter-portal .enter-gateway:hover ~ .enter-path:before,
+.enter-portal .enter-gateway:hover ~ .enter-path:after{ /* overridden below by precise proximity state */ }
+.enter-portal:not(.is-near) .enter-gateway b{transform:rotateY(0deg)!important}
+.enter-portal:not(.is-near) .enter-gateway:before{opacity:.2!important;transform:scale(.84)!important}
+.enter-portal:not(.is-near) .enter-path:before,
+.enter-portal:not(.is-near) .enter-path:after{opacity:0!important}
+
+
+/* Exact hit target: only the visible arch can activate the portal */
+.hero .enter.enter-portal{width:42px!important;height:54px!important;min-width:42px!important;margin:28px auto 0!important;padding:0!important;overflow:visible!important;gap:0!important;pointer-events:none!important;display:block!important;transform:none!important}
+.enter-portal .enter-gateway{display:block!important;position:relative!important;width:42px!important;height:54px!important;flex:none!important;margin:0!important;pointer-events:auto!important;cursor:pointer!important}
+.enter-portal .enter-path{pointer-events:none!important}
+.enter-portal .enter-gateway:hover{filter:brightness(1.08)}
+.enter-portal:focus-visible .enter-gateway{outline:1px solid rgba(255,255,255,.75);outline-offset:5px}
+@media(max-width:760px){.hero .enter.enter-portal{width:42px!important;height:54px!important;margin-top:18px!important}}
+
+
+/* Restore the portal's weightless, elegant character */
+.enter-portal .enter-gateway{
+  perspective:240px!important;
+}
+.enter-portal .enter-gateway b{
+  background:linear-gradient(180deg,rgba(248,252,255,.16),rgba(231,241,248,.075) 58%,rgba(220,235,245,.035))!important;
+  border:1px solid rgba(247,251,255,.42)!important;
+  border-bottom:0!important;
+  box-shadow:none!important;
+  filter:none!important;
+  transform:rotateY(0deg)!important;
+  transform-origin:left center!important;
+  transition:transform 1.7s cubic-bezier(.18,.72,.16,1),opacity 1.5s ease,background 1.5s ease!important;
+  backface-visibility:hidden!important;
+}
+.enter-portal .enter-gateway:after{
+  border-color:rgba(249,252,255,.78)!important;
+  border-bottom-color:rgba(240,248,253,.34)!important;
+  box-shadow:0 0 8px rgba(240,248,255,.18),0 0 22px rgba(223,240,250,.12)!important;
+}
+.enter-portal .enter-gateway:before{
+  background:radial-gradient(ellipse at 50% 42%,rgba(255,255,255,.98) 0%,rgba(246,251,255,.68) 23%,rgba(224,240,250,.3) 48%,rgba(214,233,247,.1) 68%,transparent 82%)!important;
+  filter:blur(12px)!important;
+  opacity:.12!important;
+  transform:scale(.78)!important;
+  transition:opacity 1.5s ease,transform 1.7s cubic-bezier(.18,.72,.16,1),filter 1.5s ease!important;
+}
+.enter-portal .enter-gateway i{
+  width:2.5px!important;height:2.5px!important;
+  box-shadow:0 0 5px 2px rgba(255,255,255,.92),0 0 13px 6px rgba(228,242,251,.42)!important;
+}
+.enter-portal .enter-gateway:hover b{
+  transform:rotateY(-68deg)!important;
+  background:linear-gradient(180deg,rgba(250,253,255,.09),rgba(228,241,250,.035))!important;
+  box-shadow:none!important;
+  filter:none!important;
+  opacity:.42!important;
+}
+.enter-portal .enter-gateway:hover:before{
+  opacity:1!important;transform:scale(1.32)!important;filter:blur(15px)!important;
+}
+.enter-portal .enter-gateway:hover:after{
+  border-color:rgba(255,255,255,.98)!important;
+  box-shadow:0 0 12px rgba(248,252,255,.48),0 0 38px rgba(220,239,251,.28)!important;
+}
+.enter-portal .enter-gateway:hover i{
+  box-shadow:0 0 6px 3px #fff,0 0 22px 10px rgba(229,243,252,.82)!important;
+}
+.enter-portal .enter-gateway:hover ~ .enter-path:before{
+  opacity:.82!important;filter:blur(16px)!important;
+}
+.enter-portal .enter-gateway:hover ~ .enter-path:after{
+  opacity:.9!important;width:3px!important;filter:blur(1.6px)!important;
+}
+
+
+/* Refine the portal silhouette: narrower, shorter, and more jewel-like */
+.hero .enter.enter-portal{
+  width:30px!important;height:44px!important;min-width:30px!important;
+  margin:25px auto 0!important;padding:0!important;
+}
+.enter-portal .enter-gateway{
+  width:29px!important;height:42px!important;flex:none!important;
+}
+.enter-portal .enter-gateway:after{
+  border-radius:14px 14px 1px 1px!important;
+}
+.enter-portal .enter-gateway b{
+  border-radius:13px 13px 0 0!important;
+}
+.enter-portal .enter-gateway i{
+  left:22px!important;top:22px!important;
+}
+@media(max-width:760px){
+  .hero .enter.enter-portal{width:30px!important;height:42px!important;margin-top:18px!important}
+  .enter-portal .enter-gateway{width:29px!important;height:40px!important}
+}
+
+
+/* Make the portal read unmistakably as a hinged door */
+.enter-portal .enter-gateway{perspective:420px!important;transform-style:preserve-3d!important}
+.enter-portal .enter-gateway:after{z-index:8!important;border:1.5px solid rgba(248,252,255,.88)!important;border-bottom:1px solid rgba(242,249,253,.62)!important;border-radius:15px 15px 1px 1px!important;box-shadow:0 0 10px rgba(241,249,255,.22),0 0 25px rgba(220,239,251,.14),inset 0 0 8px rgba(243,250,255,.08)!important}
+.enter-portal .enter-gateway b{z-index:3!important;inset:1.5px 1.5px 1px!important;border:1px solid rgba(250,253,255,.72)!important;border-bottom:0!important;border-radius:13px 13px 0 0!important;background:linear-gradient(105deg,rgba(250,253,255,.24),rgba(228,241,250,.10) 72%,rgba(210,230,244,.07))!important;box-shadow:inset 1px 0 0 rgba(255,255,255,.28),inset 0 0 12px rgba(244,250,255,.12)!important;transform-origin:left center!important;transform-style:preserve-3d!important;transition:transform 1.35s cubic-bezier(.2,.72,.16,1),opacity 1.1s ease,background 1.1s ease!important}
+.enter-portal .enter-gateway b:before{content:"";position:absolute;inset:5px 4px 0 4px;border:1px solid rgba(250,253,255,.35);border-bottom:0;border-radius:9px 9px 0 0;box-shadow:inset 0 0 9px rgba(255,255,255,.07)}
+.enter-portal .enter-gateway b:after{content:"";position:absolute;top:1px;bottom:0;right:-2px;width:3px;background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(225,240,250,.5));box-shadow:0 0 7px rgba(239,248,255,.48);opacity:.65;transform:translateZ(2px);transition:opacity 1s ease}
+.enter-portal .enter-gateway:hover b{transform:rotateY(-78deg) translateZ(2px)!important;opacity:.88!important;background:linear-gradient(100deg,rgba(252,254,255,.28),rgba(228,241,250,.08))!important;box-shadow:inset 1px 0 0 rgba(255,255,255,.4),0 0 13px rgba(225,241,252,.18)!important}
+.enter-portal .enter-gateway:hover b:after{opacity:1}
+.enter-portal .enter-gateway:hover:after{border-color:rgba(255,255,255,1)!important;box-shadow:0 0 13px rgba(248,252,255,.48),0 0 34px rgba(220,239,251,.24),inset 0 0 10px rgba(245,251,255,.14)!important}
+
+
+/* A quiet, dark portal that releases a natural celestial beam when opened */
+.enter-portal .enter-gateway:before{background:radial-gradient(ellipse at 50% 46%,rgba(255,255,255,.98) 0%,rgba(245,250,255,.66) 17%,rgba(224,239,250,.26) 43%,rgba(205,226,242,.08) 67%,transparent 82%)!important;opacity:.035!important;filter:blur(13px)!important;transform:scale(.62)!important;transition:opacity 1.7s ease,transform 2s cubic-bezier(.18,.72,.16,1),filter 1.7s ease!important}
+.enter-portal .enter-gateway:after{border-color:rgba(211,224,234,.34)!important;border-bottom-color:rgba(201,219,233,.22)!important;box-shadow:0 0 7px rgba(220,234,245,.07),inset 0 0 7px rgba(222,238,249,.025)!important;transition:border-color 1.5s ease,box-shadow 1.5s ease!important}
+.enter-portal .enter-gateway b{background:linear-gradient(110deg,rgba(7,15,22,.32),rgba(17,29,40,.2) 70%,rgba(9,18,27,.3))!important;border-color:rgba(209,224,237,.3)!important;box-shadow:inset 0 0 12px rgba(0,0,0,.12)!important;transition:transform 1.35s cubic-bezier(.2,.72,.16,1),opacity 1.1s ease,background 1.5s ease,border-color 1.5s ease!important}
+.enter-portal .enter-gateway b:before{border-color:rgba(221,235,246,.16)!important;box-shadow:inset 0 0 9px rgba(220,237,249,.025)!important}
+.enter-portal .enter-gateway i{background:rgba(190,207,222,.45)!important;box-shadow:0 0 4px 1px rgba(205,223,238,.12)!important;transition:background 1.4s ease,box-shadow 1.4s ease!important}
+.enter-portal .enter-gateway i:before,.enter-portal .enter-gateway i:after{content:"";position:absolute;left:50%;top:50%;pointer-events:none;opacity:0;transform:translate(-50%,-50%);transition:opacity 1.5s ease}
+.enter-portal .enter-gateway i:before{width:48px;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.2) 25%,rgba(255,255,255,.98) 50%,rgba(255,255,255,.2) 75%,transparent);box-shadow:0 0 8px 2px rgba(238,247,255,.55),0 0 20px 5px rgba(219,237,250,.28)}
+.enter-portal .enter-gateway i:after{width:1px;height:15px;background:linear-gradient(180deg,transparent,rgba(255,255,255,.92),transparent);box-shadow:0 0 9px 2px rgba(237,247,255,.4)}
+.enter-portal .enter-gateway:hover:before{opacity:1!important;transform:scale(1.6)!important;filter:blur(17px)!important}
+.enter-portal .enter-gateway:hover:after{border-color:rgba(250,253,255,.94)!important;box-shadow:0 0 13px rgba(248,252,255,.32),0 0 34px rgba(220,239,251,.2),inset 0 0 10px rgba(245,251,255,.1)!important}
+.enter-portal .enter-gateway:hover b{transform:rotateY(-78deg) translateZ(2px)!important;opacity:.78!important;background:linear-gradient(100deg,rgba(245,250,255,.16),rgba(228,241,250,.045))!important;border-color:rgba(250,253,255,.72)!important;box-shadow:inset 1px 0 0 rgba(255,255,255,.32),0 0 13px rgba(225,241,252,.14)!important}
+.enter-portal .enter-gateway:hover i{background:#fff!important;box-shadow:0 0 7px 3px #fff,0 0 24px 11px rgba(229,243,252,.86)!important}
+.enter-portal .enter-gateway:hover i:before,.enter-portal .enter-gateway:hover i:after{opacity:1}
+.enter-portal .enter-path:before{inset:-2px -30px!important;background:radial-gradient(ellipse at 50% 2%,rgba(255,255,255,.52),rgba(238,247,253,.2) 24%,rgba(220,237,249,.08) 52%,transparent 78%)!important;filter:blur(13px)!important;opacity:0!important;transition:opacity 1.8s ease,filter 1.8s ease!important}
+.enter-portal .enter-path:after{left:50%!important;width:100%!important;clip-path:polygon(43% 0,57% 0,100% 100%,0 100%)!important;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(243,249,253,.2) 38%,rgba(226,240,250,.035) 100%)!important;filter:blur(7px)!important;opacity:0!important;box-shadow:0 0 18px rgba(241,248,253,.18),0 0 40px rgba(225,240,250,.12)!important;transition:opacity 1.8s ease,filter 1.8s ease!important}
+.enter-portal .enter-gateway:hover ~ .enter-path:before{opacity:1!important;filter:blur(17px)!important}
+.enter-portal .enter-gateway:hover ~ .enter-path:after{opacity:.9!important;filter:blur(9px)!important;width:100%!important}
+
+
+/* Minimal pearl doorway — clean silhouette, decisive swing, beam aligned to its threshold */
+.hero .enter.enter-portal{position:relative!important;width:30px!important;height:44px!important;min-width:30px!important;margin:25px auto 0!important;padding:0!important;display:block!important;overflow:visible!important;pointer-events:none!important}
+.enter-portal .enter-gateway{position:absolute!important;left:0!important;top:0!important;width:29px!important;height:42px!important;pointer-events:auto!important;perspective:520px!important;transform-style:preserve-3d!important}
+.enter-portal .enter-gateway:after{content:""!important;position:absolute!important;inset:0!important;z-index:8!important;border:1px solid rgba(246,250,253,.72)!important;border-bottom:1px solid rgba(246,250,253,.4)!important;border-radius:15px 15px 1px 1px!important;background:transparent!important;box-shadow:0 0 9px rgba(237,246,252,.12)!important;transition:border-color 1s ease,box-shadow 1s ease!important}
+.enter-portal .enter-gateway b{position:absolute!important;z-index:3!important;inset:1px 1px 0!important;border:1px solid rgba(244,249,252,.5)!important;border-bottom:0!important;border-radius:13px 13px 0 0!important;background:linear-gradient(145deg,rgba(244,249,252,.2),rgba(221,235,245,.09) 58%,rgba(198,218,233,.12))!important;box-shadow:inset 0 0 9px rgba(247,251,254,.08)!important;opacity:1!important;filter:none!important;backface-visibility:visible!important;transform:rotateY(0deg)!important;transform-origin:left center!important;transform-style:preserve-3d!important;transition:transform .82s cubic-bezier(.2,.78,.18,1),background .9s ease,border-color .9s ease!important}
+.enter-portal .enter-gateway b:before,.enter-portal .enter-gateway b:after{display:none!important}
+.enter-portal .enter-gateway i{left:22px!important;top:22px!important;width:2px!important;height:2px!important;background:rgba(247,251,254,.8)!important;box-shadow:0 0 5px 2px rgba(240,248,253,.2)!important;transition:opacity .6s ease,box-shadow .8s ease!important}
+.enter-portal .enter-gateway:before{content:""!important;position:absolute!important;z-index:1!important;inset:1px 1px 0!important;border-radius:14px 14px 0 0!important;background:radial-gradient(ellipse at 50% 48%,rgba(255,255,255,.98),rgba(247,251,255,.55) 34%,rgba(224,239,250,.12) 72%,transparent 100%)!important;filter:blur(9px)!important;opacity:0!important;transform:scale(.7)!important;transition:opacity 1s ease,transform 1.1s ease!important}
+.enter-portal .enter-path{position:absolute!important;left:50%!important;top:39px!important;width:138px!important;height:104px!important;margin:0!important;transform:translateX(-50%) perspective(180px) rotateX(43deg)!important;transform-origin:top center!important;pointer-events:none!important}
+.enter-portal .enter-path i{display:none!important}
+.enter-portal .enter-path:before{content:""!important;position:absolute!important;inset:0 -12px!important;background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.48) 0%,rgba(241,248,253,.22) 28%,rgba(227,240,250,.09) 58%,transparent 82%)!important;filter:blur(12px)!important;opacity:0!important;transition:opacity 1.1s ease!important}
+.enter-portal .enter-path:after{content:""!important;position:absolute!important;top:0!important;bottom:0!important;left:50%!important;width:100%!important;transform:translateX(-50%)!important;clip-path:polygon(46% 0,54% 0,100% 100%,0 100%)!important;background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(246,250,253,.28) 28%,rgba(232,243,251,.09) 72%,transparent)!important;filter:blur(7px)!important;opacity:0!important;box-shadow:0 0 18px rgba(240,248,253,.16)!important;transition:opacity 1.1s ease!important}
+.enter-portal .enter-gateway:hover b{transform:rotateY(-82deg) translateZ(1px)!important;background:linear-gradient(145deg,rgba(246,250,253,.3),rgba(228,240,248,.12))!important;border-color:rgba(255,255,255,.82)!important}
+.enter-portal .enter-gateway:hover:before{opacity:1!important;transform:scale(1.22)!important}
+.enter-portal .enter-gateway:hover:after{border-color:rgba(255,255,255,.98)!important;box-shadow:0 0 13px rgba(247,251,255,.34),0 0 30px rgba(222,239,250,.18)!important}
+.enter-portal .enter-gateway:hover i{opacity:0!important}
+.enter-portal .enter-gateway:hover ~ .enter-path:before,.enter-portal .enter-gateway:hover ~ .enter-path:after{opacity:1!important}
+@media(max-width:760px){.hero .enter.enter-portal{width:30px!important;height:42px!important;margin-top:18px!important}.enter-portal .enter-gateway{width:29px!important;height:40px!important}.enter-portal .enter-path{top:37px!important;width:120px!important;height:88px!important}}
+
+
+/* Refine the portal spill: narrow, feathered, and softly pooled */
+.enter-portal .enter-path{width:76px!important;height:92px!important;transform:translateX(-50%) perspective(220px) rotateX(34deg)!important}
+.enter-portal .enter-path:before{inset:-3px -8px!important;background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.25) 0%,rgba(241,248,253,.13) 25%,rgba(227,240,250,.045) 56%,transparent 78%)!important;filter:blur(19px)!important;opacity:0!important;transition:opacity 1.4s ease!important}
+.enter-portal .enter-path:after{left:50%!important;width:58%!important;clip-path:none!important;border-radius:50%!important;transform:translateX(-50%)!important;background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.2) 0%,rgba(245,250,254,.11) 25%,rgba(232,243,251,.035) 58%,transparent 82%)!important;filter:blur(17px)!important;opacity:0!important;box-shadow:0 0 22px rgba(240,248,253,.08)!important;transition:opacity 1.4s ease,filter 1.4s ease!important}
+.enter-portal .enter-gateway:hover ~ .enter-path:before,.enter-portal .enter-gateway:hover ~ .enter-path:after{opacity:1!important}
+@media(max-width:760px){.enter-portal .enter-path{width:66px!important;height:80px!important}}
+
+
+/* The opened doorway reveals a luminous pearl-white world inside */
+.enter-portal .enter-gateway:before{
+  z-index:2!important;
+  inset:2px 2px 1px!important;
+  border-radius:13px 13px 0 0!important;
+  background:
+    radial-gradient(ellipse at 50% 48%,rgba(255,255,255,1) 0%,rgba(255,255,255,.98) 13%,rgba(250,253,255,.88) 31%,rgba(232,243,251,.62) 52%,rgba(213,232,245,.22) 73%,transparent 100%),
+    linear-gradient(90deg,transparent 35%,rgba(255,255,255,.22) 49%,rgba(255,255,255,.42) 50%,rgba(255,255,255,.22) 51%,transparent 65%),
+    linear-gradient(180deg,transparent 40%,rgba(255,255,255,.2) 49%,rgba(255,255,255,.34) 50%,rgba(255,255,255,.2) 51%,transparent 62%)!important;
+  filter:blur(2.5px)!important;
+  opacity:0!important;
+  transform:scale(.82)!important;
+  box-shadow:inset 0 0 12px rgba(255,255,255,.52),0 0 18px rgba(241,249,255,.3)!important;
+  transition:opacity .72s ease,transform 1s cubic-bezier(.16,.78,.18,1),filter .9s ease!important;
+}
+.enter-portal .enter-gateway:hover:before{
+  opacity:1!important;
+  transform:scale(1.04)!important;
+  filter:blur(3.5px)!important;
+}
+.enter-portal .enter-gateway:hover b{
+  transform:rotateY(-86deg) translateZ(1px)!important;
+}
+
+
+/* Fine pearl light threads descend through the opened portal */
+@keyframes portalLightFall{
+  0%{background-position:50% 0%, 18% -28px, 37% -54px, 63% -12px, 82% -42px;opacity:0}
+  12%{opacity:.92}
+  72%{opacity:.68}
+  100%{background-position:50% 0%, 18% 90px, 37% 112px, 63% 76px, 82% 104px;opacity:0}
+}
+.enter-portal .enter-gateway:before{
+  background:
+    radial-gradient(ellipse at 50% 48%,rgba(255,255,255,1) 0%,rgba(255,255,255,.98) 13%,rgba(250,253,255,.88) 31%,rgba(232,243,251,.62) 52%,rgba(213,232,245,.22) 73%,transparent 100%),
+    linear-gradient(180deg,transparent 0%,rgba(255,255,255,.0) 12%,rgba(255,255,255,.78) 46%,rgba(255,255,255,.0) 100%),
+    linear-gradient(180deg,transparent 0%,rgba(255,255,255,.56) 38%,rgba(255,255,255,.0) 100%),
+    linear-gradient(180deg,transparent 0%,rgba(255,255,255,.7) 52%,rgba(255,255,255,.0) 100%),
+    linear-gradient(180deg,transparent 0%,rgba(255,255,255,.5) 34%,rgba(255,255,255,.0) 100%)!important;
+  background-size:100% 100%,1px 100%,1px 100%,1px 100%,1px 100%!important;
+  background-repeat:no-repeat!important;
+  background-position:50% 0%,18% -28px,37% -54px,63% -12px,82% -42px!important;
+}
+.enter-portal .enter-gateway:hover:before{
+  animation:portalLightFall 1.9s cubic-bezier(.3,.05,.55,.95) .12s 2!important;
+}
+@media(prefers-reduced-motion:reduce){
+  .enter-portal .enter-gateway:hover:before{animation:none!important}
+}
+
+
+/* A single vertical pearl laser sweeps down from the threshold */
+@keyframes portalLaserSweep{
+  0%{transform:scaleY(0);opacity:0}
+  8%{opacity:1}
+  24%{transform:scaleY(1);opacity:.96}
+  42%{transform:scaleY(1);opacity:.72}
+  58%{transform:scaleY(0);opacity:0}
+  100%{transform:scaleY(0);opacity:0}
+}
+.enter-portal .enter-path{
+  width:54px!important;height:108px!important;margin-top:0!important;
+  transform:none!important;transform-origin:top center!important;
+}
+.enter-portal .enter-path:before{
+  content:""!important;position:absolute!important;top:0!important;left:50%!important;
+  width:1px!important;height:100%!important;border-radius:100%!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.98) 0%,rgba(247,252,255,.88) 28%,rgba(231,243,252,.42) 72%,transparent 100%)!important;
+  box-shadow:0 0 2px rgba(255,255,255,.9),0 0 7px 1px rgba(233,246,255,.48),0 0 16px 2px rgba(220,239,252,.2)!important;
+  filter:blur(.35px)!important;opacity:0!important;transform:scaleY(0)!important;
+  transform-origin:top center!important;animation:none!important;
+}
+.enter-portal .enter-path:after{
+  content:""!important;position:absolute!important;top:0!important;left:calc(50% - 4px)!important;
+  width:9px!important;height:100%!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(231,244,255,.08) 48%,transparent)!important;
+  filter:blur(5px)!important;opacity:0!important;transform:scaleY(0)!important;
+  transform-origin:top center!important;
+}
+.enter-portal .enter-gateway:hover ~ .enter-path:before,
+.enter-portal .enter-gateway:hover ~ .enter-path:after{
+  animation:portalLaserSweep .82s cubic-bezier(.18,.72,.22,1) .08s 1 both!important;
+}
+@media(max-width:760px){.enter-portal .enter-path{width:48px!important;height:92px!important}}
+@media(prefers-reduced-motion:reduce){
+ .enter-portal .enter-gateway:hover ~ .enter-path:before,
+ .enter-portal .enter-gateway:hover ~ .enter-path:after{animation:none!important}
+}
+
+
+/* Match the marked line: one short, straight beam dropping from the door */
+.enter-portal .enter-path{
+  width:34px!important;height:58px!important;margin-top:0!important;
+  transform:none!important;overflow:visible!important;
+}
+.enter-portal .enter-path:before{
+  top:0!important;left:50%!important;width:1.5px!important;height:58px!important;
+  background:linear-gradient(180deg,rgba(255,255,255,1) 0%,rgba(245,251,255,.96) 58%,rgba(226,241,251,.48) 100%)!important;
+  box-shadow:0 0 2px rgba(255,255,255,.95),0 0 5px 1px rgba(231,245,255,.42)!important;
+  filter:blur(.2px)!important;
+}
+.enter-portal .enter-path:after{
+  top:0!important;left:calc(50% - 1px)!important;width:3.5px!important;height:58px!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(231,244,255,.12) 65%,transparent)!important;
+  filter:blur(2px)!important;
+}
+@media(max-width:760px){
+ .enter-portal .enter-path{width:32px!important;height:52px!important}
+ .enter-portal .enter-path:before,.enter-portal .enter-path:after{height:52px!important}
+}
+
+
+/* Subtle refinement: soften only the doorway contours, preserve the door's presence */
+.enter-portal .enter-gateway:after{
+  border-color:rgba(246,250,253,.56)!important;
+  border-bottom-color:rgba(246,250,253,.30)!important;
+  box-shadow:0 0 8px rgba(237,246,252,.085)!important;
+}
+.enter-portal .enter-gateway b{
+  border-color:rgba(244,249,252,.38)!important;
+}
+.enter-portal .enter-gateway:hover:after{
+  border-color:rgba(250,253,255,.76)!important;
+  border-bottom-color:rgba(250,253,255,.48)!important;
+}
+.enter-portal .enter-gateway:hover b{
+  border-color:rgba(250,253,255,.52)!important;
+}
+
+
+/* ELSEWHERE — weightless letters, drawn together by the portal's gravity */
+.hero h1.hero-wordmark{
+  font-family:'Megrim',sans-serif!important;
+  font-weight:250!important;
+  white-space:nowrap;
+  position:relative;
+  user-select:none;
+}
+.hero-wordmark .hero-letter{display:inline-block;position:relative;will-change:transform;transform-origin:50% 55%}
+.hero-wordmark.is-gathered{color:rgba(255,255,252,.96);-webkit-text-fill-color:rgba(255,255,252,.96);text-shadow:0 0 24px rgba(244,249,250,.18),0 3px 38px rgba(2,7,11,.3)}
+@media(max-width:760px){.hero-wordmark .hero-letter{will-change:transform!important}}
+@media(prefers-reduced-motion:reduce){.hero-wordmark .hero-letter{will-change:transform!important}}
+
+
+    /* MOTION DIRECTION — slower, softer, and consistent across the experience */
+    .hero-video {
+      animation-duration: 42s !important;
+      animation-timing-function: cubic-bezier(.42,0,.28,1) !important;
+    }
+    .hero-orbit {
+      animation-duration: 22s !important;
+      animation-timing-function: cubic-bezier(.45,0,.25,1) !important;
+    }
+    .enter-portal .enter-gateway {
+      animation-duration: 6.8s !important;
+      animation-timing-function: cubic-bezier(.45,0,.25,1) !important;
+    }
+    .enter-portal .enter-gateway::before {
+      animation-duration: 5.8s !important;
+      animation-timing-function: cubic-bezier(.16,.7,.2,1) !important;
+    }
+    .cursor-hero .hero-cape {
+      animation-duration: 2.35s !important;
+      animation-timing-function: cubic-bezier(.45,0,.35,1) !important;
+    }
+    .cursor-hero .hero-head,
+    .cursor-hero .hero-leg {
+      animation-duration: 2.7s !important;
+      animation-timing-function: cubic-bezier(.45,0,.35,1) !important;
+    }
+    .cursor-hero .hero-arm-dot {
+      animation-duration: 3.1s !important;
+      animation-timing-function: cubic-bezier(.45,0,.35,1) !important;
+    }
+
+    .page.active {
+      animation: pageIn 1.05s cubic-bezier(.16,1,.3,1) both !important;
+    }
+    .page.page-closing {
+      animation: pageOut .62s cubic-bezier(.65,0,.35,1) both !important;
+    }
+    @keyframes pageIn {
+      from { opacity: 0; transform: translate3d(0,20px,0) scale(.992); filter: blur(5px); }
+      to   { opacity: 1; transform: translate3d(0,0,0) scale(1); filter: blur(0); }
+    }
+    @keyframes pageOut {
+      to { opacity: 0; transform: translate3d(0,12px,0) scale(.994); filter: blur(4px); }
+    }
+
+    .reveal {
+      filter: blur(6px);
+      transform: translate3d(0,26px,0) scale(.992);
+      transition:
+        opacity 1.25s cubic-bezier(.16,1,.3,1),
+        transform 1.25s cubic-bezier(.16,1,.3,1),
+        filter 1.25s cubic-bezier(.16,1,.3,1);
+      transition-delay: var(--reveal-delay, 0ms);
+    }
+    .reveal.visible {
+      filter: blur(0);
+      transform: translate3d(0,0,0) scale(1);
+    }
+    .reveal:nth-child(2) { --reveal-delay: 90ms; }
+    .reveal:nth-child(3) { --reveal-delay: 160ms; }
+    .reveal:nth-child(4) { --reveal-delay: 220ms; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reveal, .reveal.visible {
+        filter: none !important;
+        transform: none !important;
+        transition: none !important;
+      }
+    }
+
+  
+    /* HERO TYPE HIERARCHY — preserve the Megrim wordmark, clarify its supporting details */
+    .nav-links a {
+      font-size: 9.2px !important;
+      color: rgba(248,249,247,.88) !important;
+      text-shadow: 0 1px 14px rgba(3,8,12,.42);
+    }
+    .hero .eyebrow {
+      font-size: 7.2px !important;
+      letter-spacing: .34em !important;
+      color: rgba(250,250,247,.82) !important;
+      text-shadow: 0 1px 18px rgba(3,8,12,.42);
+    }
+    .hero .hero-coordinate,
+    .hero .hero-side-note {
+      color: rgba(248,249,246,.82) !important;
+      text-shadow: 0 1px 16px rgba(3,8,12,.48);
+    }
+    .hero .hero-coordinate {
+      font-size: 8.4px !important;
+      letter-spacing: .2em !important;
+    }
+    .hero .hero-side-note {
+      font-size: 8.4px !important;
+      letter-spacing: .3em !important;
+    }
+    .hero .hero-orbit {
+      opacity: .23 !important;
+      filter: drop-shadow(0 0 5px rgba(235,244,245,.055)) !important;
+    }
+    .hero .hero-orbit:before,
+    .hero .hero-orbit:after {
+      border-color: rgba(240,244,240,.055) !important;
+    }
+    .hero .hero-orbit.is-near {
+      opacity: .82 !important;
+      filter: drop-shadow(0 0 12px rgba(255,255,255,.22)) drop-shadow(0 0 30px rgba(230,242,248,.13)) !important;
+    }
+    @media (max-width: 760px) {
+      .nav-links a { font-size: 9px !important; }
+      .hero .eyebrow { font-size: 6.5px !important; }
+      .hero .hero-coordinate,
+      .hero .hero-side-note { font-size: 7px !important; }
+    }
+
+
+    /* Custom WAVSTRIKE wordmark — preserve the supplied letterforms and proportions */
+    .nav .brand{display:flex;align-items:center;gap:0;font-size:0;letter-spacing:0;line-height:0;width:auto}
+    .nav .brand img{display:block;width:auto;height:19px;max-width:none;object-fit:contain;opacity:.94}
+    @media (max-width:760px){.nav .brand img{height:16px}}
+
+    /* WAVSTRIKE ambient sound — a single discreet control, no visible player */
+    .sound-control{position:fixed;right:30px;bottom:27px;z-index:90;width:34px;height:34px;padding:0;border:0;background:transparent;color:rgba(246,249,249,.72);display:grid;place-items:center;cursor:pointer;opacity:.76;transition:opacity .35s ease,color .35s ease}
+    .sound-control:hover,.sound-control:focus-visible{opacity:1;color:#fff;outline:none}
+    .sound-control svg{width:17px;height:17px;display:block;overflow:visible}
+    .sound-control .sound-wave{opacity:0;transition:opacity .25s ease}
+    .sound-control.is-playing .sound-wave{opacity:.9}
+    .sound-control.is-playing .sound-off{opacity:0}
+    .sound-control .sound-off{opacity:.9;transition:opacity .25s ease}
+    @media(max-width:760px){.sound-control{right:18px;bottom:18px;width:32px;height:32px}}
+
+    /* Inline brand wordmark: suppress all legacy text and orbital-symbol decoration */
+    .nav .brand{display:flex!important;align-items:center!important;gap:0!important;width:auto!important;font-size:0!important;letter-spacing:0!important;line-height:0!important}
+    .nav .brand::before,.nav .brand::after{content:none!important;display:none!important}
+    .nav .brand .wavstrike-wordmark{display:block!important;width:96px!important;height:auto!important;max-width:none!important;color:rgba(250,250,246,.94)!important;overflow:visible}
+    .nav .brand .wavstrike-wordmark path{fill:currentColor!important}
+    @media(max-width:760px){.nav .brand .wavstrike-wordmark{width:82px!important}}
+
+    /* WAVSTRIKE wordmark — Megrim */
+    .nav .brand{display:flex!important;align-items:center!important;gap:0!important;width:auto!important;font-size:initial!important;letter-spacing:normal!important;line-height:1!important;color:rgba(250,250,246,.96)!important}
+    .nav .brand .wavstrike-megrim{display:block!important;font-family:'Megrim',sans-serif!important;font-size:22px!important;font-weight:400!important;letter-spacing:.075em!important;line-height:1!important;color:rgba(250,250,246,.96)!important;white-space:nowrap!important}
+    .nav .brand .wavstrike-wordmark,.nav .brand .brand-symbol{display:none!important}
+    @media(max-width:760px){.nav .brand .wavstrike-megrim{font-size:18px!important;letter-spacing:.065em!important}}
+
+    /* ELSEWHERE wordmark: explicit spacing between independently animated glyphs */
+    .hero h1.hero-wordmark {
+      display: flex !important;
+      justify-content: center;
+      align-items: center;
+      gap: clamp(18px, 1.8vw, 28px) !important;
+      letter-spacing: .045em !important;
+      box-sizing: border-box;
+      width: 100%;
+      max-width: 100%;
+      padding-inline: 3vw;
+      font-size: clamp(72px, 12vw, 168px) !important;
+      letter-spacing: 0 !important;
+      white-space: nowrap;
+      line-height: 1;
+    }
+    .hero-wordmark .hero-letter {
+      flex: 0 0 auto;
+    }
+    @media (max-width: 760px) {
+      .hero h1.hero-wordmark {
+        gap: clamp(9px, 1.5vw, 14px) !important;
+        letter-spacing: .025em !important;
+        font-size: clamp(34px, 10vw, 76px) !important;
+        padding-inline: 2vw;
+      }
+    }
+
+    /* ELECTRIC CURRENT — a moving light pulse inside every glyph */
+    .hero-wordmark .hero-letter {
+      --electric-delay: calc(var(--letter-index, 0) * -0.31s);
+      color: transparent !important;
+      -webkit-text-fill-color: transparent !important;
+      background-image: linear-gradient(105deg,
+        rgba(245,251,255,.96) 0%,
+        rgba(245,251,255,.96) 35%,
+        rgba(160,224,255,.22) 43%,
+        rgba(255,255,255,1) 49%,
+        rgba(170,230,255,.98) 51%,
+        rgba(245,251,255,.2) 57%,
+        rgba(245,251,255,.96) 65%,
+        rgba(245,251,255,.96) 100%);
+      background-size: 260% 100%;
+      background-position: 180% 50%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      animation: glyphCurrent 2.8s linear infinite;
+      animation-delay: var(--electric-delay);
+      filter: drop-shadow(0 0 2px rgba(155,220,255,.16));
+    }
+    @keyframes glyphCurrent {
+      0% { background-position: 180% 50%; filter: drop-shadow(0 0 1px rgba(155,220,255,.08)); }
+      42% { filter: drop-shadow(0 0 2px rgba(155,220,255,.18)); }
+      50% { filter: drop-shadow(0 0 7px rgba(185,232,255,.72)); }
+      58% { filter: drop-shadow(0 0 2px rgba(155,220,255,.18)); }
+      100% { background-position: -80% 50%; filter: drop-shadow(0 0 1px rgba(155,220,255,.08)); }
+    }
+    .hero-wordmark .hero-letter:nth-child(1) { --letter-index: 0; }
+    .hero-wordmark .hero-letter:nth-child(2) { --letter-index: 1; }
+    .hero-wordmark .hero-letter:nth-child(3) { --letter-index: 2; }
+    .hero-wordmark .hero-letter:nth-child(4) { --letter-index: 3; }
+    .hero-wordmark .hero-letter:nth-child(5) { --letter-index: 4; }
+    .hero-wordmark .hero-letter:nth-child(6) { --letter-index: 5; }
+    .hero-wordmark .hero-letter:nth-child(7) { --letter-index: 6; }
+    .hero-wordmark .hero-letter:nth-child(8) { --letter-index: 7; }
+    .hero-wordmark .hero-letter:nth-child(9) { --letter-index: 8; }
+
+    /* Once gathered, the staggered pulses read as one current crossing the word. */
+    .hero-wordmark.is-gathered .hero-letter {
+      animation-duration: 2.15s;
+      animation-delay: calc(var(--letter-index, 0) * .19s);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .hero-wordmark .hero-letter { animation: none !important; background-position: 50% 50%; }
+    }
+
+
+    /* Frequent, brighter pearl-white flashes across the whole doorway. */
+    .enter-portal .enter-gateway{
+      animation:doorwayFlash 2.1s ease-in-out infinite !important;
+    }
+    @keyframes doorwayFlash{
+      0%, 24%, 100%{
+        filter:brightness(1.08) drop-shadow(0 0 3px rgba(225,242,255,.22));
+      }
+      7%{
+        filter:brightness(2.25) drop-shadow(0 0 11px rgba(225,242,255,1)) drop-shadow(0 0 30px rgba(180,222,250,.82));
+      }
+      13%{
+        filter:brightness(1.55) drop-shadow(0 0 7px rgba(225,242,255,.72)) drop-shadow(0 0 20px rgba(180,222,250,.48));
+      }
+      18%{
+        filter:brightness(1.18) drop-shadow(0 0 4px rgba(225,242,255,.35));
+      }
+    }
+    @media(prefers-reduced-motion:reduce){
+      .enter-portal .enter-gateway{animation:none !important}
+    }
+
+
+    /* WORDMARK + ORBIT PROPORTIONS — more breathing room, same visual language */
+    .hero h1.hero-wordmark{
+      font-size:clamp(64px, 9.5vw, 132px) !important;
+      letter-spacing:.025em !important;
+      gap:clamp(12px, 1.35vw, 20px) !important;
+    }
+    .hero .hero-orbit{
+      width:min(72vw, 900px) !important;
+    }
+    @media(max-width:760px){
+      .hero h1.hero-wordmark{
+        font-size:clamp(32px, 8.5vw, 60px) !important;
+        letter-spacing:.015em !important;
+        gap:clamp(7px, 1.2vw, 11px) !important;
+      }
+      .hero .hero-orbit{width:100vw !important}
+    }
+
+
+    /* DOORWAY CURRENT — the same cool electric pulse used by the letters */
+    .enter-portal .enter-gateway:after{
+      animation:doorFrameCurrent 1.65s ease-in-out infinite;
+    }
+    .enter-portal .enter-gateway b{
+      animation:doorInnerCurrent 1.65s ease-in-out infinite;
+    }
+    .enter-portal.is-near .enter-gateway:after,
+    .enter-portal:hover .enter-gateway:after{
+      border-color:rgba(232,247,255,.96)!important;
+      box-shadow:0 0 8px rgba(185,232,255,.42),
+        0 0 22px rgba(155,220,255,.3),
+        inset 0 0 14px rgba(205,239,255,.12)!important;
+    }
+    .enter-portal.is-near .enter-gateway b,
+    .enter-portal:hover .enter-gateway b{
+      border-color:rgba(210,239,255,.8)!important;
+      box-shadow:inset 0 0 18px rgba(155,220,255,.14),
+        0 0 12px rgba(155,220,255,.2)!important;
+    }
+    .enter-portal.is-near .enter-gateway i,
+    .enter-portal:hover .enter-gateway i{
+      box-shadow:0 0 7px 3px rgba(220,244,255,.9),
+        0 0 24px 10px rgba(155,220,255,.58)!important;
+    }
+    @keyframes doorFrameCurrent{
+      0%,100%{filter:drop-shadow(0 0 3px rgba(155,220,255,.28))}
+      34%{filter:drop-shadow(0 0 5px rgba(155,220,255,.48))}
+      42%{filter:drop-shadow(0 0 12px rgba(185,232,255,1)) drop-shadow(0 0 25px rgba(155,220,255,.62))}
+      52%{filter:drop-shadow(0 0 5px rgba(155,220,255,.4))}
+    }
+    @keyframes doorInnerCurrent{
+      0%,100%{border-color:rgba(220,240,252,.58);filter:brightness(1.12)}
+      34%{border-color:rgba(190,230,255,.82);filter:brightness(1.3)}
+      42%{border-color:rgba(245,251,255,1);filter:brightness(1.9)}
+      52%{border-color:rgba(190,230,255,.72);filter:brightness(1.2)}
+    }
+    @media(prefers-reduced-motion:reduce){
+      .enter-portal .enter-gateway:after,
+      .enter-portal .enter-gateway b{animation:none!important}
+    }
+
+
+/* Scene-specific title sizing: same Megrim wordmark as homepage, sized to fit. */
+.hero-content{width:min(1100px,90vw)!important;max-width:90vw!important}
+.hero h1.hero-wordmark{
+  font-family:'Megrim',sans-serif!important;
+  font-weight:250!important;
+  font-size:clamp(42px,6.0vw,118px)!important;
+  line-height:.9!important;
+  letter-spacing:-.045em!important;
+  width:100%!important;
+  max-width:90vw!important;
+  white-space:nowrap!important;
+  text-align:center!important;
+}
+.hero-wordmark .hero-letter{font-family:'Megrim',sans-serif!important;font-weight:250!important}
+@media(max-width:760px){
+ .hero-content{width:94vw!important;max-width:94vw!important}
+ .hero h1.hero-wordmark{font-size:clamp(30px,7.5vw,64px)!important;white-space:normal!important;line-height:1!important}
+}
+
+/* Scene title sizing — keep every wordmark inside the orbital field. */
+.hero-content{
+  width:min(760px,86vw)!important;
+  max-width:86vw!important;
+  padding-left:0!important;
+  padding-right:0!important;
+}
+.hero h1.hero-wordmark{
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+  box-sizing:border-box!important;
+  white-space:nowrap!important;
+  text-align:center!important;
+  font-family:'Megrim',sans-serif!important;
+  font-size:clamp(34px,3.55vw,60px)!important;
+  font-weight:250!important;
+  line-height:1!important;
+  letter-spacing:-.035em!important;
+}
+.hero-wordmark .hero-letter{
+  font-family:'Megrim',sans-serif!important;
+  font-size:inherit!important;
+  letter-spacing:inherit!important;
+}
+@media(max-width:760px){
+ .hero-content{width:92vw!important;max-width:92vw!important}
+ .hero h1.hero-wordmark{
+   font-size:clamp(25px,3.8499999999999996vw,42px)!important;
+   white-space:normal!important;
+   line-height:1.08!important;
+ }
+}
+
+/* Final scene wordmark scale: intentionally much smaller than the homepage. */
+.hero-content{width:min(760px,86vw)!important;max-width:86vw!important}
+.hero h1.hero-wordmark{
+  width:100%!important;max-width:100%!important;
+  margin:0 auto!important;box-sizing:border-box!important;
+  white-space:nowrap!important;text-align:center!important;
+  font-family:'Megrim',sans-serif!important;font-weight:250!important;
+  font-size:clamp(24px,2.55vw,38px)!important;
+  line-height:1.08!important;letter-spacing:-.025em!important;
+}
+.hero-wordmark .hero-letter{font:inherit!important;letter-spacing:inherit!important}
+@media(max-width:760px){
+ .hero-content{width:92vw!important;max-width:92vw!important}
+ .hero h1.hero-wordmark{font-size:clamp(19px,4.4vw,29px)!important;white-space:normal!important;line-height:1.1!important}
+}
+</style>
+
+</head>
+
+<body>
+  <div class="grain"></div>
+<header class="nav" id="nav">
+    <a class="brand" href="/" aria-label="WAVSTRIKE home" id="sceneHomeLink"><span class="wavstrike-megrim">WAVSTRIKE</span></a>
+  </header>
+
+  <!-- Keep aether-cloak.mp4 in the same GitHub folder as index.html. -->
+
+  <section class="hero" id="home" aria-label="THE RETURNING LIGHT">
+    <video class="hero-video" autoplay muted loop playsinline preload="auto" aria-hidden="true">
+      <source src="mystical-portal-loop-muse-video-2-ai-playground-838817.mp4" type="video/mp4">
+    </video>
+
+    <div class="hero-shade"></div><div class="hero-orbit" aria-hidden="true"><i></i><i></i><i></i></div><div class="hero-coordinate">51° 30′ N / 00° 07′ W<br>THE RETURNING LIGHT / 005</div><div class="hero-side-note">A FIELD GUIDE TO CURIOSITY</div>
+
+    <div class="hero-content">
+      
+      <div class="eyebrow">EVERY JOURNEY LEAVES A LIGHT</div><h1 class="hero-wordmark" aria-label="THE RETURNING LIGHT"><span class="hero-letter">T</span><span class="hero-letter">H</span><span class="hero-letter">E</span><span class="hero-letter">&nbsp;</span><span class="hero-letter">R</span><span class="hero-letter">E</span><span class="hero-letter">T</span><span class="hero-letter">U</span><span class="hero-letter">R</span><span class="hero-letter">N</span><span class="hero-letter">I</span><span class="hero-letter">N</span><span class="hero-letter">G</span><span class="hero-letter">&nbsp;</span><span class="hero-letter">L</span><span class="hero-letter">I</span><span class="hero-letter">G</span><span class="hero-letter">H</span><span class="hero-letter">T</span></h1>
+      
+      <button class="enter enter-portal" id="enterButton" aria-label="Step inside THE RETURNING LIGHT">
+        <span class="enter-gateway" aria-hidden="true"><i></i><b></b></span>
+        <span class="enter-path" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      </button>
+    </div>
+  </section>
+
+
+
+
+
+  <script>
+    document.getElementById("enterButton").addEventListener("click", () => {
+      window.parent.postMessage({ type: "wavstrike:navigate", path: "/" }, window.location.origin);
+    });
+
+        // Soft proximity glow: the annotations respond before the pointer reaches the letters.
+    if (window.matchMedia('(pointer:fine)').matches) {
+      const responsiveMarks = [...document.querySelectorAll('.hero .eyebrow,.hero .hero-coordinate,.hero .hero-side-note,.hero .hero-orbit')];
+      window.addEventListener('pointermove', event => {
+        responsiveMarks.forEach(mark => {
+          const rect = mark.getBoundingClientRect();
+          const reach = mark.classList.contains('hero-orbit') ? 96 : 72;
+          const dx = Math.max(rect.left - event.clientX, 0, event.clientX - rect.right);
+          const dy = Math.max(rect.top - event.clientY, 0, event.clientY - rect.bottom);
+          mark.classList.toggle('is-near', Math.hypot(dx, dy) <= reach);
+        });
+      }, { passive: true });
+      window.addEventListener('pointerleave', () => responsiveMarks.forEach(mark => mark.classList.remove('is-near')));
+    }
+
+    // No proximity radius: the door responds only to the actual arch element.
+    // The path and the rest of the button hit-area are intentionally non-interactive.
+
+    // A quiet pulse of light at every click, anywhere on the page.
+    document.addEventListener('pointerdown', event => {
+      if (event.button !== 0) return;
+      const flare = document.createElement('span');
+      flare.className = 'click-flare';
+      flare.style.left = event.clientX + 'px';
+      flare.style.top = event.clientY + 'px';
+      flare.innerHTML = '<i class="flare-orbit"></i><i class="flare-spark"></i><i class="flare-spark"></i><i class="flare-spark"></i><i class="flare-spark"></i><i class="flare-spark"></i>';
+      document.body.appendChild(flare);
+      window.setTimeout(() => flare.remove(), 1450);
+    }, { passive: true });
+
+
+    // Weightless title: free drift, luminous impacts, and decisive orbital attraction.
+    (() => {
+      const wordmark = document.querySelector('.hero-wordmark');
+      const letters = wordmark ? [...wordmark.querySelectorAll('.hero-letter')] : [];
+      const gateway = document.querySelector('.enter-gateway');
+      const finePointer = window.matchMedia('(pointer:fine)').matches;
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!wordmark || !letters.length) return;
+
+      let pointer = { x:-1000, y:-1000, vx:0, vy:0, active:false };
+      let previous = { x:-1000, y:-1000 }, items = [], frame = 0, lastTime = 0;
+      const random = (a,b) => a + Math.random() * (b-a);
+      const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
+      const smooth = v => { v=clamp(v,0,1); return v*v*(3-2*v); };
+
+      function field() {
+        // Use the actual faint hero orbit as the single source of truth:
+        // its visible circumference is both the letter wall and the mouse trigger.
+        const orbit=wordmark.closest('.hero')?.querySelector('.hero-orbit');
+        if(orbit) {
+          const rect=orbit.getBoundingClientRect();
+          return {
+            x:rect.left+rect.width/2,
+            y:rect.top+rect.height/2,
+            radius:Math.min(rect.width,rect.height)/2
+          };
+        }
+        const rect=wordmark.getBoundingClientRect();
+        return {x:rect.left+rect.width/2,y:rect.top+rect.height/2,radius:270};
+      }
+
+      function measure() {
+        // Resize/re-measure must start from the true, untransformed word layout.
+        // Otherwise the previous scattered transforms become the new baseline,
+        // causing the letters to stack or overlap after the viewport changes.
+        wordmark.classList.remove('is-gathered');
+        letters.forEach(el=>{
+          el.style.transform='none';
+          el.style.opacity='1';
+          el.style.textShadow='';
+        });
+        const bounds=field();
+        items=letters.map((el,index)=>{
+          const rect=el.getBoundingClientRect(), bx=rect.left+rect.width/2, by=rect.top+rect.height/2;
+          // Half-diagonal keeps the entire rotated glyph inside the circle.
+          const radius=Math.hypot(rect.width,rect.height)/2+2, limit=Math.max(0,bounds.radius-radius);
+          const angle=random(0,Math.PI*2), distance=Math.sqrt(Math.random())*limit;
+          const sx=bounds.x+Math.cos(angle)*distance, sy=bounds.y+Math.sin(angle)*distance, a=random(-155,155);
+          return {el,index,bx,by,x:sx-bx,y:sy-by,vx:random(-.12,.12),vy:random(-.11,.11),angle:a,va:random(-.045,.045),
+            scatterA:a,scatterDistance:Math.hypot(sx-bx,sy-by),phase:random(0,Math.PI*2),rate:random(.00014,.0003),radius,glow:0};
+        });
+        items.forEach(o=>o.el.style.transform='translate3d('+o.x+'px,'+o.y+'px,0) rotate('+o.angle+'deg)');
+      }
+
+      function attraction() {
+        const bounds=field();
+        return pointer.active && Math.hypot(pointer.x-bounds.x,pointer.y-bounds.y)<=bounds.radius ? 1 : 0;
+      }
+
+      // Keep the complete glyph bounds inside the circular field at all times.
+      function contain(o,bounds,reflect=true) {
+        const dx=(o.bx+o.x)-bounds.x, dy=(o.by+o.y)-bounds.y;
+        const dist=Math.hypot(dx,dy)||.001;
+        const limit=Math.max(0,bounds.radius-o.radius);
+        if(dist<=limit) return;
+        const nx=dx/dist, ny=dy/dist;
+        const excess=dist-limit;
+        o.x-=nx*excess; o.y-=ny*excess;
+        if(reflect) {
+          const outward=o.vx*nx+o.vy*ny;
+          if(outward>0) { o.vx-=1.65*outward*nx; o.vy-=1.65*outward*ny; }
+        }
+        o.glow=Math.max(o.glow,.55);
+      }
+
+      function collide(bounds) {
+        for(let pass=0;pass<3;pass++) {
+          for(let i=0;i<items.length;i++) for(let j=i+1;j<items.length;j++) {
+            const a=items[i],b=items[j], dx=(a.bx+a.x)-(b.bx+b.x),dy=(a.by+a.y)-(b.by+b.y);
+            const dist=Math.hypot(dx,dy)||.001, min=a.radius+b.radius;
+            if(dist>=min) continue;
+            const nx=dx/dist,ny=dy/dist,overlap=min-dist;
+            a.x+=nx*overlap*.5; a.y+=ny*overlap*.5; b.x-=nx*overlap*.5; b.y-=ny*overlap*.5;
+            const closing=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;
+            if(closing<0) {
+              const impulse=-closing*.72;
+              a.vx+=nx*impulse*.5; a.vy+=ny*impulse*.5;
+              b.vx-=nx*impulse*.5; b.vy-=ny*impulse*.5;
+            }
+            a.glow=Math.max(a.glow,.9); b.glow=Math.max(b.glow,.9);
+          }
+          items.forEach(o=>contain(o,bounds));
+        }
+      }
+
+      function animate(time) {
+        const dt=Math.min(2,Math.max(.5,(time-(lastTime||time))/16.67)); lastTime=time;
+        const gather=attraction(), gathered=gather>.76;
+        wordmark.classList.toggle('is-gathered',gathered);
+
+        items.forEach(o=>{
+          if(gather>.015) {
+            // Strong, monotonic convergence: no spring overshoot or rubber-band bounce.
+            const pull=1-Math.exp(-(0.032+gather*.075)*dt);
+            o.x+=(0-o.x)*pull; o.y+=(0-o.y)*pull; o.angle+=(0-o.angle)*pull;
+            o.vx*=Math.pow(.48,dt); o.vy*=Math.pow(.48,dt); o.va*=Math.pow(.5,dt);
+          } else {
+            // Continuous low-gravity drift with changing orbital currents.
+            const t=time*o.rate+o.phase;
+            o.vx+=(Math.sin(t*1.17)+Math.cos(t*.63)*.62)*.007*dt;
+            o.vy+=(Math.cos(t*.91)+Math.sin(t*.57)*.7)*.0065*dt;
+            o.va+=Math.sin(t*.72)*.0007*dt;
+            o.vx*=Math.pow(.9985,dt); o.vy*=Math.pow(.9985,dt); o.va*=Math.pow(.996,dt);
+            o.x+=o.vx*dt*.9; o.y+=o.vy*dt*.9; o.angle+=o.va*dt;
+          }
+          o.glow*=Math.pow(.91,dt);
+        });
+
+        const bounds=field();
+        if(gather<.12) collide(bounds);
+        // Enforce the boundary on every frame, even during gathering.
+        items.forEach(o=>contain(o,bounds,gather<.12));
+        items.forEach(o=>{
+          o.el.style.transform='translate3d('+o.x.toFixed(2)+'px,'+o.y.toFixed(2)+'px,0) rotate('+o.angle.toFixed(2)+'deg)';
+          // Fade from translucent drift to the full pearl-white title as each letter returns.
+          const remaining=Math.min(1,Math.hypot(o.x,o.y)/(o.scatterDistance||1));
+          o.el.style.opacity=(1-.52*remaining).toFixed(3);
+          const glow=o.glow;
+          o.el.style.textShadow=glow>.025?'0 0 '+(8+glow*22)+'px rgba(235,246,255,'+(glow*.82)+'),0 0 '+(24+glow*38)+'px rgba(205,231,255,'+(glow*.42)+')':'';
+        });
+        pointer.vx*=.82; pointer.vy*=.82;
+        frame=requestAnimationFrame(animate);
+      }
+
+      window.addEventListener('pointermove',e=>{
+        pointer.vx=e.clientX-previous.x; pointer.vy=e.clientY-previous.y;
+        previous={x:e.clientX,y:e.clientY}; pointer.x=e.clientX; pointer.y=e.clientY; pointer.active=true;
+      },{passive:true});
+      window.addEventListener('pointerleave',()=>{pointer.active=false});
+      // Establish the letter anchors only after web fonts and layout have settled.
+      // Re-measurement always stops the old loop first, preventing stale coordinates
+      // from being mixed with a newly laid-out wordmark.
+      function rebuildLayout() {
+        if(frame) cancelAnimationFrame(frame);
+        frame=0;
+        measure();
+        lastTime=0;
+        frame=requestAnimationFrame(animate);
+      }
+      let layoutFrame=0;
+      function scheduleLayout() {
+        if(layoutFrame) cancelAnimationFrame(layoutFrame);
+        layoutFrame=requestAnimationFrame(()=>{
+          layoutFrame=requestAnimationFrame(()=>{
+            layoutFrame=0;
+            rebuildLayout();
+          });
+        });
+      }
+      window.addEventListener('resize',scheduleLayout,{passive:true});
+      if(document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(scheduleLayout);
+        document.fonts.addEventListener?.('loadingdone',scheduleLayout);
+      }
+      scheduleLayout();
+      document.addEventListener('visibilitychange',()=>{
+        if(document.hidden){cancelAnimationFrame(frame);frame=0}
+        else if(!frame){lastTime=0;frame=requestAnimationFrame(animate)}
+      });
+    })();
+
+  </script>
+
+  <script>
+(() => {
+  let sent = false;
+  const notifyHost = () => {
+    if (sent) return;
+    sent = true;
+    window.parent.postMessage({ type: 'wavstrike:gesture' }, window.location.origin);
+  };
+  document.addEventListener('pointerdown', notifyHost, { capture: true, once: true });
+  document.addEventListener('keydown', notifyHost, { capture: true, once: true });
+})();
+</script>
+
+<script>document.getElementById('sceneHomeLink')?.addEventListener('click',function(e){e.preventDefault();window.parent.postMessage({type:'wavstrike:navigate',path:'/'},window.location.origin);});</script>
+<script id="wavstrike-original-flying-cursor">
+if (window.matchMedia('(hover:hover) and (pointer:fine)').matches) {
+      const cursor = document.createElement('div');
+      cursor.className = 'elsewhere-cursor';
+      cursor.setAttribute('aria-hidden', 'true');
+      cursor.innerHTML = '<svg class="cursor-hero" viewBox="0 0 56 48" xmlns="http://www.w3.org/2000/svg"><g class="hero-figure" fill="none" stroke="#f2eee4" stroke-linecap="round" stroke-linejoin="round"><path d="M33.5 17.5 C37 18 39 21 38 25.5 L35.5 30.5 C33.5 31.5 30.5 30.5 29.5 28 L29 22 C29.5 19 31 17.5 33.5 17.5Z" fill="#f0ece2" fill-opacity=".9" stroke="none"/><circle class="hero-arm-dot hero-arm-front" cx="39.2" cy="21.2" r="1.25" fill="#f5f1e8" fill-opacity=".96" stroke="none"/><circle class="hero-arm-dot hero-arm-back" cx="27.8" cy="21.2" r="1.25" fill="#f5f1e8" fill-opacity=".9" stroke="none"/><path class="hero-leg" d="M31.5 28.5 L29.2 32 M35 29 L37.4 32.2" stroke-width="1.8"/></g><circle class="hero-head" cx="34" cy="11.5" r="3.5" fill="#f5f1e8" fill-opacity=".95"/></svg>';
+      document.body.appendChild(cursor);
+      document.body.classList.add('has-elsewhere-cursor');
+
+      // A restrained comet trail that fades naturally behind the pointer.
+      const trail = document.createElement('canvas');
+      trail.className = 'elsewhere-trail';
+      trail.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(trail);
+      const trailContext = trail.getContext('2d');
+      let trailWidth = 0, trailHeight = 0, trailDpr = 1;
+      const trailPoints = [];
+      const resizeTrail = () => {
+        trailDpr = Math.min(window.devicePixelRatio || 1, 2);
+        trailWidth = window.innerWidth; trailHeight = window.innerHeight;
+        trail.width = Math.round(trailWidth * trailDpr);
+        trail.height = Math.round(trailHeight * trailDpr);
+        trail.style.width = trailWidth + 'px'; trail.style.height = trailHeight + 'px';
+        trailContext.setTransform(trailDpr, 0, 0, trailDpr, 0, 0);
+      };
+      resizeTrail();
+      window.addEventListener('resize', resizeTrail, { passive: true });
+      let trailFrame = null;
+      window.addEventListener('pointermove', event => {
+        const previous = trailPoints[trailPoints.length - 1];
+        const dx = previous ? event.clientX - previous.x : 0;
+        const dy = previous ? event.clientY - previous.y : 0;
+        const distance = Math.hypot(dx, dy);
+        const steps = Math.min(4, Math.max(1, Math.ceil(distance / 18)));
+        for (let i = 1; i <= steps; i++) {
+          const t = i / steps;
+          trailPoints.push({ x: (previous ? previous.x : event.clientX) + dx * t,
+            y: (previous ? previous.y : event.clientY) + dy * t, life: 1 });
+        }
+        while (trailPoints.length > 24) trailPoints.shift();
+        if (!trailFrame) trailFrame = requestAnimationFrame(drawTrail);
+      }, { passive: true });
+      function drawTrail() {
+        trailFrame = null;
+        trailContext.clearRect(0, 0, trailWidth, trailHeight);
+        for (let i = 1; i < trailPoints.length; i++) {
+          const a = trailPoints[i - 1], b = trailPoints[i];
+          const progress = i / trailPoints.length;
+          const fade = Math.pow(progress, 1.7);
+          trailContext.beginPath();
+          trailContext.moveTo(a.x, a.y); trailContext.lineTo(b.x, b.y);
+          trailContext.lineCap = 'round';
+          trailContext.lineWidth = .7 + fade * 5.8;
+          trailContext.strokeStyle = 'rgba(245,239,226,' + (fade * .12) + ')';
+          trailContext.shadowColor = 'rgba(245,239,226,.38)';
+          trailContext.shadowBlur = 15;
+          trailContext.stroke();
+          trailContext.beginPath();
+          trailContext.moveTo(a.x, a.y); trailContext.lineTo(b.x, b.y);
+          trailContext.lineCap = 'round';
+          trailContext.lineWidth = .45 + fade * 1.35;
+          const veil = trailContext.createLinearGradient(a.x, a.y, b.x, b.y);
+          veil.addColorStop(0, 'rgba(255,250,239,0)');
+          veil.addColorStop(1, 'rgba(255,249,237,' + (fade * .42) + ')');
+          trailContext.strokeStyle = veil;
+          trailContext.shadowBlur = 5;
+          trailContext.stroke();
+        }
+        trailContext.shadowBlur = 0;
+        trailPoints.forEach(point => { point.life *= .91; });
+        while (trailPoints.length && trailPoints[0].life < .12) trailPoints.shift();
+        if (trailPoints.length) trailFrame = requestAnimationFrame(drawTrail);
+      }
+
+      let cursorFrame = null;
+      let cursorX = -100, cursorY = -100, previousCursorX = null, previousCursorY = null;
+      window.addEventListener('pointermove', event => {
+        cursorX = event.clientX;
+        cursorY = event.clientY;
+        const dx = previousCursorX === null ? 1 : cursorX - previousCursorX;
+        const dy = previousCursorY === null ? 0 : cursorY - previousCursorY;
+        const velocity = Math.hypot(dx, dy);
+        if (velocity > 1.2) {
+          cursor.style.setProperty('--flight-angle', (Math.atan2(dy, dx) * 180 / Math.PI) + 'deg');
+          const flutter = Math.max(.48, Math.min(1.05, 1.12 - velocity * .009));
+          cursor.style.setProperty('--air-speed', flutter.toFixed(2) + 's');
+        }
+        previousCursorX = cursorX; previousCursorY = cursorY;
+        if (cursorFrame) cancelAnimationFrame(cursorFrame);
+        cursorFrame = requestAnimationFrame(() => {
+          cursor.style.left = cursorX + 'px';
+          cursor.style.top = cursorY + 'px';
+          cursor.classList.add('is-visible');
+          cursorFrame = null;
+        });
+      }, { passive: true });
+      document.addEventListener('pointerover', event => {
+        cursor.classList.toggle('is-hover', !!event.target.closest('a, button, [role="button"], .collection'));
+      });
+      document.addEventListener('pointerdown', () => cursor.classList.add('is-down'));
+      document.addEventListener('pointerup', () => cursor.classList.remove('is-down'));
+      document.addEventListener('pointerout', event => {
+        if (!event.relatedTarget) cursor.classList.remove('is-visible');
+      });
+
+      const field=document.createElement('div');
+      field.className='pointer-field';
+      document.body.appendChild(field);
+      window.addEventListener('pointermove',e=>{field.style.setProperty('--px',e.clientX+'px');field.style.setProperty('--py',e.clientY+'px')},{passive:true});
+      document.querySelectorAll('.collection').forEach(el=>{
+        el.addEventListener('pointerenter',()=>field.classList.add('active'));
+        el.addEventListener('pointerleave',()=>field.classList.remove('active'));
+      });
+    }
+</script>
+</body>
+</html>

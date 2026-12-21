@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070b10">
+<title>THE PALE HORIZON — REALTIME WORLD / WAVSTRIKE LAB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400&family=Jost:wght@200;300&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#e8edf0;--ice:#a9c4ce;--gold:#d4b58a}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#070b10;color:var(--ink);font-family:Inter,Arial,sans-serif}
+#world{position:fixed;inset:0;z-index:0}
+#world canvas{display:block;width:100%;height:100%}
+.vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(4,8,13,.62),transparent 48%),linear-gradient(0deg,rgba(3,7,12,.55),transparent 35%),radial-gradient(ellipse at 50% 45%,transparent 28%,rgba(3,7,12,.3) 100%)}
+header{position:fixed;z-index:3;top:0;left:0;right:0;padding:30px 4.5vw;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+.brand{font-size:12px;letter-spacing:.22em;font-weight:500}.brand sup{font-size:7px;margin-left:3px}
+.topmeta{font:8px monospace;letter-spacing:.2em;color:#9eabb4}
+.sound{pointer-events:auto;background:rgba(7,12,18,.25);border:1px solid rgba(210,226,232,.2);padding:10px 15px;color:#c5d0d5;font:8px monospace;letter-spacing:.14em}
+.copy{position:fixed;z-index:3;left:10.5vw;top:34%;width:min(440px,43vw);pointer-events:none}
+.eyebrow{font:8px monospace;letter-spacing:.28em;color:#b5c8ce;margin-bottom:24px}
+h1{font:200 clamp(58px,8.1vw,124px)/.78 Jost, sans-serif;letter-spacing:-.055em;margin:0 0 30px;text-transform:uppercase}
+h1 span{display:block;color:#a9c4ce}
+.description{font:300 11px/2 Inter,sans-serif;max-width:290px;color:rgba(224,233,236,.7);letter-spacing:.025em}
+.cta{margin-top:35px;display:inline-block;border-bottom:1px solid rgba(205,222,228,.55);padding:0 0 11px;color:#e6edf0;font:8px monospace;letter-spacing:.2em}
+.foot{position:fixed;z-index:3;bottom:27px;left:4.5vw;right:4.5vw;display:flex;justify-content:space-between;color:rgba(205,218,224,.55);font:8px monospace;letter-spacing:.16em}
+#loader{position:fixed;z-index:5;inset:0;background:#070b10;display:grid;place-items:center;color:#b8c9d0;font:9px monospace;letter-spacing:.25em;transition:opacity .8s}
+#loader.done{opacity:0;pointer-events:none}
+#fallback{display:none;position:fixed;inset:0;z-index:8;background:#070b10;color:#dce7eb;padding:12vw;font:12px/2 monospace}
+@media(max-width:700px){header{padding:22px 6vw}.topmeta{display:none}.copy{left:7vw;top:23%;width:82vw}h1{font-size:clamp(58px,15vw,100px)}.description{max-width:260px}.foot{left:6vw;right:6vw;bottom:20px;font-size:7px}.vignette{background:linear-gradient(90deg,rgba(4,8,13,.48),transparent 90%),linear-gradient(0deg,rgba(3,7,12,.6),transparent 50%)}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div id="world" aria-label="Interactive real-time 3D alien landscape"></div>
+<div class="vignette"></div>
+<div id="loader">GENERATING TERRAIN / 3D WORLD 002</div>
+<div id="fallback">This real-time 3D scene requires WebGL. Please open it in a modern desktop or mobile browser with hardware acceleration enabled.</div>
+<header><div class="brand">WAVSTRIKE<sup>®</sup></div><div class="topmeta">INFINITE WORLDS&nbsp;&nbsp; / &nbsp;&nbsp;EXPERIMENT 002</div><div class="topmeta">DRAG TO LOOK&nbsp; · &nbsp;LIVE 3D</div></header>
+<section class="copy"><div class="eyebrow">WORLD 002&nbsp; / &nbsp;A LAND WITHOUT EDGES</div><h1>THE PALE <span>HORIZON</span></h1><p class="description">A landscape shaped by forces beyond sight. Follow the light where the ground forgets its form.</p><div class="cta">MOVE TO EXPLORE&nbsp;&nbsp; ↗</div></section>
+<div class="foot"><span>46° 48′ N&nbsp; / &nbsp;NO FIXED DESTINATION</span><span>REALTIME TERRAIN&nbsp; · &nbsp;WEBGL</span></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js';
+import { EffectComposer } from 'https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/postprocessing/UnrealBloomPass.js';
+
+const host=document.getElementById('world'),loader=document.getElementById('loader');
+let renderer;
+try{
+ renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
+}catch(e){document.getElementById('fallback').style.display='block';loader.remove();throw e}
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));
+renderer.setSize(innerWidth,innerHeight);
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.05;
+host.appendChild(renderer.domElement);
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x071017);
+scene.fog=new THREE.FogExp2(0x071017,.012);
+const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,500);
+camera.position.set(0,13,31);
+camera.lookAt(0,2,-22);
+
+const terrainVertex=`
+varying vec3 vPos;
+varying vec3 vView;
+uniform float uTime;
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);}
+float fbm(vec2 p){float v=0.,a=.5;mat2 m=mat2(1.6,1.2,-1.2,1.6);for(int i=0;i<6;i++){v+=a*noise(p);p=m*p;a*=.5;}return v;}
+float heightAt(vec2 p){float broad=fbm(p*.032);float detail=fbm(p*.105);float ridged=1.-abs(2.*fbm(p*.052)-1.);return (broad-.48)*17.+(detail-.5)*3.8+pow(ridged,2.)*3.0;}
+void main(){vec3 p=position;float depth=p.y;p.y=mod(depth+uTime*.65,240.)-120.;p.z=heightAt(vec2(p.x,p.y));vec4 mv=modelViewMatrix*vec4(p,1.);vPos=p;vView=-mv.xyz;gl_Position=projectionMatrix*mv;}
+`;
+const terrainFragment=`
+varying vec3 vPos;
+varying vec3 vView;
+uniform float uTime;
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);}
+float fbm(vec2 p){float v=0.,a=.5;mat2 m=mat2(1.6,1.2,-1.2,1.6);for(int i=0;i<5;i++){v+=a*noise(p);p=m*p;a*=.5;}return v;}
+void main(){
+ vec2 p=vPos.xy;
+ float n=fbm(p*.055);
+ float fine=fbm(p*.42);
+ float warp=fbm(p*.018+vec2(3.1,-uTime*.012));
+ float veinField=sin((p.x*.19+p.y*.13+warp*5.0+fbm(p*.09)*2.6)*3.0);
+ float veins=1.0-smoothstep(.025,.13,abs(veinField));
+ veins*=smoothstep(.36,.66,fbm(p*.075+vec2(4.2,8.1)));
+ float hair=1.0-smoothstep(.012,.055,abs(sin(p.x*.48+p.y*.37+fbm(p*.18)*4.)));
+ hair*=smoothstep(.48,.72,fbm(p*.12+vec2(8.,2.)));
+ vec3 base=mix(vec3(.012,.018,.025),vec3(.085,.105,.119),smoothstep(.18,.78,n));
+ base+=vec3(.07,.045,.07)*pow(fine,2.5);
+ vec3 gold=vec3(.83,.58,.31)*veins*.82;
+ vec3 rose=vec3(.36,.23,.34)*hair*.42;
+ vec3 normal=normalize(cross(dFdx(vPos),dFdy(vPos)));
+ vec3 lightDir=normalize(vec3(-.45,.85,.3));
+ float diffuse=max(dot(normal,lightDir),0.);
+ float rim=pow(1.0-max(dot(normal,normalize(vView)),0.),2.);
+ vec3 col=base*(.34+diffuse*.9)+gold+rose;
+ col+=vec3(.12,.23,.28)*rim*.34;
+ float dist=length(vView);
+ float fog=1.0-exp(-dist*.012);
+ col=mix(col,vec3(.025,.075,.087),clamp(fog,0.,.88));
+ gl_FragColor=vec4(col,1.);
+}
+`;
+const terrainGeo=new THREE.PlaneGeometry(230,230,360,360);
+const terrainMat=new THREE.ShaderMaterial({vertexShader:terrainVertex,fragmentShader:terrainFragment,uniforms:{uTime:{value:0}},side:THREE.DoubleSide});
+const terrain=new THREE.Mesh(terrainGeo,terrainMat);
+terrain.rotation.x=-Math.PI/2;
+terrain.position.set(0,0,-55);
+scene.add(terrain);
+
+// Fine suspended mineral dust: a genuine GPU point field, not a flat image.
+const count=42000,positions=new Float32Array(count*3),sizes=new Float32Array(count);
+for(let i=0;i<count;i++){const x=(Math.random()-.5)*210,z=-Math.random()*210,y=1+Math.random()*24;positions[i*3]=x;positions[i*3+1]=y;positions[i*3+2]=z;sizes[i]=.35+Math.random()*1.25}
+const dustGeo=new THREE.BufferGeometry();dustGeo.setAttribute('position',new THREE.BufferAttribute(positions,3));dustGeo.setAttribute('aSize',new THREE.BufferAttribute(sizes,1));
+const dustMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uTime:{value:0}},vertexShader:`
+attribute float aSize;uniform float uTime;varying float vA;
+void main(){vec3 p=position;p.y+=sin(uTime*.35+position.x*.07+position.z*.04)*.34;p.x+=sin(uTime*.16+position.z*.03)*.16;vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;gl_PointSize=aSize*(230./max(1.,-mv.z));vA=smoothstep(220.,4.,-mv.z);}
+`,fragmentShader:`
+varying float vA;void main(){vec2 q=gl_PointCoord-.5;float d=length(q);float a=exp(-d*d*24.)*vA*.34;if(a<.01)discard;gl_FragColor=vec4(.68,.79,.83,a);}
+`});
+scene.add(new THREE.Points(dustGeo,dustMat));
+
+// Distant atmospheric halo and low horizon glow.
+const haloGeo=new THREE.PlaneGeometry(100,35);
+const haloMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`varying vec2 vUv;void main(){float d=length((vUv-.5)*vec2(1.4,2.));float a=pow(max(0.,1.-d),3.)*.17;gl_FragColor=vec4(.06,.34,.39,a);}`});
+const halo=new THREE.Mesh(haloGeo,haloMat);halo.position.set(0,18,-105);scene.add(halo);
+
+const composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,camera));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.72,.65,.18));
+const pointer={x:0,y:0,tx:0,ty:0};
+addEventListener('pointermove',e=>{pointer.tx=(e.clientX/innerWidth-.5)*2;pointer.ty=(e.clientY/innerHeight-.5)*2},{passive:true});
+let t=0,last=performance.now();
+function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.04);last=now;t+=dt;
+ terrainMat.uniforms.uTime.value=t;dustMat.uniforms.uTime.value=t;
+ pointer.x+=(pointer.tx-pointer.x)*.025;pointer.y+=(pointer.ty-pointer.y)*.025;
+ camera.position.x=pointer.x*2.1+Math.sin(t*.055)*.7;
+ camera.position.y=13-pointer.y*1.15+Math.sin(t*.11)*.22;
+ camera.lookAt(pointer.x*3,1.7,-25);
+ terrain.position.z=-55+(t*.65%230);
+ composer.render();
+}
+requestAnimationFrame(animate);
+setTimeout(()=>loader.classList.add('done'),700);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);composer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));});
+document.getElementById('sound').addEventListener('click',e=>{const b=e.currentTarget;b.textContent=b.textContent.includes('OFF')?'SOUND  ON':'SOUND  OFF';});
+</script>
+</body></html>

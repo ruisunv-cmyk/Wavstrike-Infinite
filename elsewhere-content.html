@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101619">
+<meta name="description" content="WAVSTRIKE — a passage through distant worlds.">
+<title>Elsewhere — WAVSTRIKE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Megrim&family=Inter:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#f0eee7;--muted:rgba(240,238,231,.68);--line:rgba(240,238,231,.34);--ease:cubic-bezier(.22,.61,.36,1)}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#101619;color:var(--ink);font-family:Inter,Arial,sans-serif}
+button,a{font:inherit;color:inherit}
+a{text-decoration:none}
+.scene{position:fixed;inset:0;overflow:hidden;visibility:hidden;opacity:0;pointer-events:none;background:#101619;transition:opacity 1.15s var(--ease),visibility 1.15s}
+.scene.active{visibility:visible;opacity:1;pointer-events:auto;z-index:1}
+.scene-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block;background:#101619}
+.scene:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(7,13,18,.32),transparent 25%,transparent 62%,rgba(7,13,18,.22)),linear-gradient(90deg,rgba(7,13,18,.13),transparent 35%,transparent 70%,rgba(7,13,18,.12)}
+.scene[data-scene="0"] .scene-video{object-fit:cover}
+.scene[data-scene="1"] .scene-video{object-position:center 52%}
+.scene[data-scene="2"] .scene-video{object-position:center 50%}
+.scene[data-scene="3"] .scene-video{object-position:center 50%}
+.scene[data-scene="4"] .scene-video{object-position:center 50%}
+.grain{position:fixed;inset:0;z-index:20;pointer-events:none;opacity:.035;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E")}
+.topbar{position:fixed;z-index:30;top:0;left:0;right:0;padding:clamp(20px,3.2vw,42px) clamp(22px,5.5vw,84px);display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+.brand{font-family:Megrim,sans-serif;font-size:clamp(19px,2vw,25px);letter-spacing:.18em;color:rgba(246,246,239,.88);pointer-events:auto;transition:opacity .35s}
+.brand:hover{opacity:.65}
+.route-nav{display:flex;align-items:center;gap:clamp(14px,2.2vw,32px);pointer-events:auto}
+.route-nav button{border:0;background:transparent;padding:8px 0;color:rgba(246,246,239,.72);font-size:9px;letter-spacing:.22em;text-transform:uppercase;cursor:pointer;transition:color .3s,opacity .3s}
+.route-nav button:hover{color:white}
+.route-nav button:disabled{opacity:0;pointer-events:none}
+.coordinate{position:fixed;z-index:5;left:clamp(22px,5.8vw,88px);top:50%;transform:translateY(-50%);font-size:8px;line-height:1.9;letter-spacing:.22em;text-transform:uppercase;color:rgba(246,246,239,.72);text-shadow:0 1px 12px rgba(0,0,0,.35);pointer-events:none}
+.coordinate span{display:block;opacity:.76}
+.scene-center{position:fixed;z-index:6;left:50%;top:48%;width:min(90vw,1200px);transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;text-align:center;pointer-events:none}
+.kicker{font-size:7px;letter-spacing:.42em;text-transform:uppercase;color:rgba(246,246,239,.74);margin-bottom:clamp(24px,4vh,42px);text-shadow:0 1px 12px rgba(0,0,0,.3)}
+.wordmark{display:flex;justify-content:center;align-items:center;white-space:nowrap;font-weight:200;font-size:clamp(38px,7.6vw,112px);line-height:1;letter-spacing:.28em;padding-left:.28em;text-transform:uppercase;text-shadow:0 2px 35px rgba(0,0,0,.2)}
+.wordmark span{display:inline-block;opacity:0;transform:translate3d(var(--dx),var(--dy),0) rotate(var(--rot)) scale(.82);filter:blur(5px);animation:letter-arrive 1.8s var(--ease) forwards;animation-delay:calc(var(--i)*65ms)}
+@keyframes letter-arrive{to{opacity:1;transform:translate3d(0,0,0) rotate(0) scale(1);filter:blur(0)}}
+.scene.active .wordmark{animation:word-breathe 8s ease-in-out 2s infinite alternate}
+@keyframes word-breathe{from{letter-spacing:.28em}to{letter-spacing:.315em}}
+.scene-door{pointer-events:auto;margin-top:clamp(27px,5vh,48px);width:80px;height:84px;display:grid;place-items:center;border:0;background:transparent;cursor:pointer; -webkit-tap-highlight-color:transparent}
+.gateway{position:relative;display:block;width:34px;height:48px;perspective:500px;isolation:isolate;transition:transform .7s var(--ease),filter .7s}
+.gateway:before{content:"";position:absolute;z-index:-1;inset:-18px -23px -15px;background:radial-gradient(ellipse,rgba(239,235,213,.23),rgba(218,226,218,.08) 38%,transparent 72%);filter:blur(11px);opacity:.7;transition:opacity .7s,transform .7s}
+.gateway:after{content:"";position:absolute;inset:0;border:1px solid rgba(246,244,232,.72);border-bottom-color:rgba(246,244,232,.34);border-radius:18px 18px 1px 1px / 22px 22px 1px 1px;box-shadow:0 0 16px rgba(236,237,222,.12),inset 0 0 14px rgba(236,237,222,.06);transition:box-shadow .7s,border-color .7s}
+.gateway b{position:absolute;inset:2px 2px 1px;border:1px solid rgba(239,238,226,.35);border-radius:15px 15px 0 0 / 19px 19px 0 0;background:linear-gradient(180deg,rgba(222,227,217,.08),rgba(8,12,14,.2) 72%);transform-origin:left center;transition:transform .9s var(--ease),background .7s}
+.gateway i{position:absolute;z-index:3;right:5px;top:25px;width:3px;height:3px;border-radius:50%;background:rgba(248,244,226,.9);box-shadow:0 0 8px rgba(255,246,218,.8)}
+.scene-door:hover .gateway,.scene-door:focus-visible .gateway{transform:translateY(-3px);filter:drop-shadow(0 0 12px rgba(236,235,219,.28))}
+.scene-door:hover .gateway b,.scene-door:focus-visible .gateway b{transform:perspective(80px) rotateY(-24deg);background:linear-gradient(90deg,rgba(230,234,222,.2),rgba(8,12,14,.18))}
+.scene-door:hover .gateway:before,.scene-door:focus-visible .gateway:before{opacity:1;transform:scale(1.2)}
+.scene-door.opening .gateway b{transform:perspective(80px) rotateY(-68deg)}
+.scene-door.opening .gateway:before{opacity:1;transform:scale(1.65)}
+.door-caption{display:block;margin-top:10px;font-size:7px;letter-spacing:.28em;text-transform:uppercase;color:rgba(246,244,237,.66);opacity:0;transform:translateY(5px);transition:opacity .4s,transform .4s}
+.scene-door:hover .door-caption,.scene-door:focus-visible .door-caption{opacity:1;transform:translateY(0)}
+.transition-cover{position:fixed;inset:0;z-index:40;background:#0b1115;opacity:0;pointer-events:none;transition:opacity .65s var(--ease)}
+.transition-cover.covered{opacity:1}
+@media(max-width:700px){.topbar{padding:20px 20px}.brand{font-size:18px}.route-nav{gap:13px}.route-nav button{font-size:8px}.coordinate{top:auto;bottom:9vh;left:22px;transform:none;font-size:7px}.scene-center{top:45%;width:94vw}.wordmark{font-size:clamp(29px,8vw,54px);letter-spacing:.19em;padding-left:.19em}.scene.active .wordmark{animation:none}.kicker{font-size:6px;letter-spacing:.3em;margin-bottom:24px}.scene-door{margin-top:24px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}.wordmark span{opacity:1;transform:none;filter:none}}
+
+/* UI recovery: keep controls in the viewport's top stacking layer. */
+.scene-center{
+  position:fixed!important;z-index:1000!important;
+  left:50%!important;top:48%!important;
+  width:min(90vw,1200px)!important;
+  transform:translate(-50%,-50%)!important;
+  display:flex!important;visibility:visible!important;opacity:1!important;
+  pointer-events:none!important;
+}
+.scene-center .kicker,.scene-center .wordmark,.scene-center .scene-door{
+  visibility:visible!important;opacity:1!important;
+}
+.scene-center .scene-door{pointer-events:auto!important;position:relative!important;z-index:1002!important}
+.topbar{position:fixed!important;z-index:1100!important;visibility:visible!important;opacity:1!important}
+.coordinate{position:fixed!important;z-index:1050!important;visibility:visible!important;opacity:1!important}
+.scene-video{z-index:0!important}
+.scene:after{z-index:1!important}
+.scene.active{z-index:2!important}
+.wordmark span{animation:letter-arrive 1.8s var(--ease) forwards!important}
+.door-caption{opacity:.85!important;transform:none!important}
+.route-nav button{min-width:42px;min-height:42px}
+@media(max-width:700px){
+ .scene-center{top:44%!important;width:94vw!important}
+ .scene-door{margin-top:24px;width:92px;height:104px}
+ .gateway{width:40px;height:58px}
+}
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<header class="topbar">
+<a class="brand" href="/" id="homeLink" aria-label="WAVSTRIKE — return to homepage">WAVSTRIKE</a>
+<nav class="route-nav" aria-label="Scene navigation">
+<button id="previous" type="button" aria-label="Previous scene">PREV</button>
+<button id="next" type="button" aria-label="Next scene">NEXT</button>
+</nav>
+</header>
+<main id="journey">
+<section class="scene active" data-scene="0" aria-label="Elsewhere">
+<video class="scene-video" autoplay muted loop playsinline preload="auto"><source src="monumental-ring-dolly-muse-video-2-ai-playground-087706.mp4" type="video/mp4"></video>
+<div class="coordinate">46° 12′ N / 06° 08′ E<span>THE KNOWN WORLD / 001</span></div>
+<div class="scene-center"><div class="kicker">A COLLECTION BEYOND THE ORDINARY</div><h1 class="wordmark" data-word="ELSEWHERE" aria-label="Elsewhere"></h1><button class="scene-door" type="button" aria-label="Enter The Quiet City"><span class="gateway"><b></b><i></i></span><span class="door-caption">ENTER</span></button></div>
+</section>
+<section class="scene" data-scene="1" aria-label="The Quiet City">
+<video class="scene-video" muted loop playsinline preload="metadata"><source src="futuristic-cityscape-animation-muse-video-2-ai-playground-411578.mp4" type="video/mp4"></video>
+<div class="coordinate">02 / 05<span>THE QUIET CITY</span></div>
+<div class="scene-center"><div class="kicker">WHERE LIGHT REMEMBERS</div><h1 class="wordmark" data-word="QUIET CITY" aria-label="Quiet City"></h1><button class="scene-door" type="button" aria-label="Enter The Pale Expanse"><span class="gateway"><b></b><i></i></span><span class="door-caption">ENTER</span></button></div>
+</section>
+<section class="scene" data-scene="2" aria-label="The Pale Expanse">
+<video class="scene-video" muted loop playsinline preload="metadata"><source src="alien-world-awakening-muse-video-2-ai-playground-599100.mp4" type="video/mp4"></video>
+<div class="coordinate">03 / 05<span>THE PALE EXPANSE</span></div>
+<div class="scene-center"><div class="kicker">BEYOND THE LAST HORIZON</div><h1 class="wordmark" data-word="PALE EXPANSE" aria-label="Pale Expanse"></h1><button class="scene-door" type="button" aria-label="Enter The Silent Orbit"><span class="gateway"><b></b><i></i></span><span class="door-caption">ENTER</span></button></div>
+</section>
+<section class="scene" data-scene="3" aria-label="The Silent Orbit">
+<video class="scene-video" muted loop playsinline preload="metadata"><source src="cosmic-temple-animation-muse-video-2-ai-playground-713842.mp4" type="video/mp4"></video>
+<div class="coordinate">04 / 05<span>THE SILENT ORBIT</span></div>
+<div class="scene-center"><div class="kicker">A PLACE OF QUIET GRAVITY</div><h1 class="wordmark" data-word="SILENT ORBIT" aria-label="Silent Orbit"></h1><button class="scene-door" type="button" aria-label="Enter The Way Back"><span class="gateway"><b></b><i></i></span><span class="door-caption">ENTER</span></button></div>
+</section>
+<section class="scene" data-scene="4" aria-label="The Way Back">
+<video class="scene-video" muted loop playsinline preload="metadata"><source src="mystical-portal-loop-muse-video-2-ai-playground-838817.mp4" type="video/mp4"></video>
+<div class="coordinate">05 / 05<span>THE WAY BACK</span></div>
+<div class="scene-center"><div class="kicker">EVERY JOURNEY RETURNS</div><h1 class="wordmark" data-word="WAY BACK" aria-label="Way Back"></h1><button class="scene-door" type="button" aria-label="Return to the WAVSTRIKE homepage"><span class="gateway"><b></b><i></i></span><span class="door-caption">RETURN</span></button></div>
+</section>
+</main>
+<div class="transition-cover" id="cover" aria-hidden="true"></div>
+<script>
+(() => {
+ const scenes=[...document.querySelectorAll('.scene')];
+ const previous=document.getElementById('previous');
+ const next=document.getElementById('next');
+ const cover=document.getElementById('cover');
+ const homeLink=document.getElementById('homeLink');
+ let current=0,busy=false;
+ const makeWordmarks=()=>document.querySelectorAll('.wordmark').forEach(el=>{
+   const word=el.dataset.word||'';
+   el.innerHTML=[...word].map((ch,i)=>ch===' '?'<span class="word-space" style="--i:'+i+';--dx:0px;--dy:0px;--rot:0deg">&nbsp;</span>':'<span style="--i:'+i+';--dx:'+((i%2?1:-1)*(18+(i%4)*13))+'px;--dy:'+((i%3-1)*32)+'px;--rot:'+((i%2?1:-1)*(8+i%5*3))+'deg">'+ch+'</span>').join('');
+ });
+ const paint=()=>{
+   scenes.forEach((scene,i)=>{
+     const active=i===current;
+     scene.classList.toggle('active',active);
+     const video=scene.querySelector('video');
+     if(active){video.play().catch(()=>{});}
+     else video.pause();
+   });
+   previous.disabled=current===0;
+   next.textContent=current===scenes.length-1?'HOME':'NEXT';
+   next.setAttribute('aria-label',current===scenes.length-1?'Return to homepage':'Next scene');
+ };
+ const setScene=(index,addHistory=true)=>{
+   if(busy||index<0||index>=scenes.length||index===current)return;
+   busy=true;
+   const door=scenes[current].querySelector('.scene-door');
+   if(door)door.classList.add('opening');
+   cover.classList.add('covered');
+   window.setTimeout(()=>{
+     current=index;
+     paint();
+     if(addHistory)history.pushState({wavstrikeScene:current},'','#'+(current+1));
+     window.setTimeout(()=>{
+       cover.classList.remove('covered');
+       if(door)door.classList.remove('opening');
+       busy=false;
+     },120);
+   },520);
+ };
+ const returnHome=()=>{
+   window.parent.postMessage({type:'wavstrike:navigate',path:'/'},window.location.origin);
+ };
+ const advance=()=>{
+   if(current===scenes.length-1)returnHome();
+   else setScene(current+1);
+ };
+ makeWordmarks();
+ scenes.forEach((scene,i)=>{
+   scene.querySelector('.scene-door').addEventListener('click',()=>i===scenes.length-1?returnHome():setScene(i+1));
+ });
+ previous.addEventListener('click',()=>setScene(current-1));
+ next.addEventListener('click',advance);
+ homeLink.addEventListener('click',event=>{event.preventDefault();returnHome();});
+ window.addEventListener('popstate',event=>{
+   const target=event.state&&Number.isInteger(event.state.wavstrikeScene)?event.state.wavstrikeScene:0;
+   if(target!==current){busy=false;cover.classList.remove('covered');current=target;paint();}
+ });
+ paint();
+ scenes.forEach((scene,i)=>{if(i!==0)scene.querySelector('video').load();});
+})();
+</script>
+</body>
+</html>
