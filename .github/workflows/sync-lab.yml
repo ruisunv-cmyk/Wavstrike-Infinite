@@ -30,8 +30,10 @@ jobs:
           persist-credentials: false
       - name: Copy Lab site into Infinite
         run: |
-          rsync -a --delete --exclude='.git' --exclude='.github' lab-source/ ./
+          mkdir -p "$RUNNER_TEMP/lab-copy"
+          cp -a lab-source/. "$RUNNER_TEMP/lab-copy/"
           rm -rf lab-source
+          rsync -a --delete --exclude='.git' --exclude='.github' "$RUNNER_TEMP/lab-copy/" ./
           for file in index.html elsewhere.html quiet-city.html pale-expanse.html silent-orbit.html way-back.html; do
             sed -i 's#/Wavstrike-Lab#/Wavstrike-Infinite#g' "$file"
           done
